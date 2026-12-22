@@ -234,7 +234,7 @@ const SRC = {
   sigHPTLC:["Sigma-Aldrich, HPTLC silica gel 60 F254s plates 20 × 10 cm, 25 plates (593 USD)","https://www.sigmaaldrich.com/product/mm/115696"],
   sigHPTLClc:["Sigma-Aldrich, LiChrospher HPTLC plates 20 × 10 cm, 25 plates (1,290 USD)","https://www.sigmaaldrich.com/product/mm/105646"],
   fisHPTLC:["Fisher Scientific, HPTLC plates 20 × 10 cm (up to 36 samples per plate)","https://www.fishersci.com/shop/products/precoated-hptlc-glass-plates/M1156960001"],
-  labxHPLC:["LabX, HPLC systems price range (2026)","https://www.labx.com/hplc-systems"],
+  labxHPLC:["LabX, new HPLC systems about 15,000–150,000 USD","https://www.labx.com/hplc-systems"],
   labxHPLCg:["LabX, HPLC equipment buyer's guide","https://www.labx.com/resources/the-best-hplc-equipment-a-buyers-guide-to-price-and-features/4948"],
   labxGC:["LabX, best GC systems 2026","https://www.labx.com/resources/the-best-gas-chromatography-gc-systems-of-2026-a-buyers-review-of-price-and-features/4814"],
   labxCE:["LabX, capillary electrophoresis prices","https://www.labx.com/resources/capillary-electrophoresis-instrument-price-and-cost-considerations/1142"],
@@ -254,7 +254,7 @@ const SRC = {
   ossilaP:["Ossila, potentiostat price","https://www.ossila.com/products/potentiostat"],
   smart:["Sensors 2017 review table: smartphone spectrometer cost","https://pmc.ncbi.nlm.nih.gov/articles/PMC5492046/table/sensors-17-01453-t003"],
   life10:["Spectroscopy Online: instruments owned 10 years or more","https://www.spectroscopyonline.com/view/how-select-icp-ms-system-some-important-considerations"],
-  peak:["Peak Scientific, nitrogen generator vs cylinder costs for one LC-MS","https://www.peakscientific.com/nitrogen-gas-costs/"],
+  peak:["Peak Scientific, N₂ generator for one LC-MS: 22,578 USD, service 3,124–6,104 USD/yr, power 550 USD/yr (central: 10-year life, 1,500 h/yr)","https://www.peakscientific.com/nitrogen-gas-costs/"],
   agHe:["Agilent, helium conservation calculator (annual gas cost example)","https://agilent.com/en/product/gas-chromatography/gc-systems/helium-conservation-cost-savings-calculator"],
   scimed:["SciMed, ICP-MS argon costs","https://www.scimed.co.uk/wp-content/uploads/2025/07/ICP-MS-argon-costs-web.pdf"],
   zoroMeOH:["Zoro, methanol HPLC grade 4 L","https://zoro.com/labchem-chemical-methanol-hplc-grade-4l-lc168104/i/G403616027"],
@@ -291,7 +291,7 @@ const INSTR = [
  {id:"fl", l:"Spectrofluorimeter", p:[14000,30000,60000], kw:0.3, gas:"none", src:["ossilaF"]},
  {id:"ir", l:"FTIR, NIR or Raman", p:[15000,35000,75000], kw:0.2, gas:"none", src:["labxFTIR","hcftir"]},
  {id:"ec", l:"Electrochemical workstation", p:[2000,10000,30000], kw:0.05, gas:"none", src:["ossilaP","nanosci"]},
- {id:"hplc", l:"HPLC or UHPLC (UV, DAD or FLD)", p:[20000,50000,110000], kw:1.0, gas:"none", src:["labxHPLCg","labxHPLC"]},
+ {id:"hplc", l:"HPLC or UHPLC (UV, DAD or FLD)", p:[15000,50000,150000], kw:1.0, gas:"none", src:["labxHPLCg","labxHPLC"]},
  {id:"hptlc", l:"HPTLC or TLC with densitometer", p:[22000,65000,120000], kw:0.4, gas:"cyl", src:["gemHPTLC","tiHPTLC","camagSys","est"]},
  {id:"gc", l:"GC-FID or ECD", p:[25000,45000,75000], kw:1.5, gas:"cyl", src:["labxGC"]},
  {id:"ce", l:"CE", p:[40000,60000,100000], kw:0.5, gas:"none", src:["labxCE"]},
@@ -302,7 +302,7 @@ const INSTR = [
 ];
 const GAS = {
  none:{l:"None", p:[0,0,0], src:[]},
- gen:{l:"N₂ generator", p:[1,2.7,4], src:["peak"]},
+ gen:{l:"N₂ generator", p:[2.5,4.9,7.4], src:["peak"]},
  cyl:{l:"N₂, He or fuel-gas cylinders", p:[0.3,0.7,2], src:["agHe"]},
  ar:{l:"Argon (ICP)", p:[3,8,16], src:["scimed"]}
 };
