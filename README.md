@@ -35,6 +35,8 @@ By default every score uses one fixed reference price list (December 2026, a bas
 ## Links
 
 - Main: https://drahmedeemad-creator.github.io/YACI/
+- Mirror: https://yaci-tool.pages.dev/
+- Archive (DOI): https://doi.org/10.5281/zenodo.25512486
 
 ## Use offline
 
