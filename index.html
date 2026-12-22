@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YACI – Yellow Analytical Cost Index</title>
+<title>YACIN – Yellow Analytical Cost INdex</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23c99a10%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2725%27 fill=%27%23f7d774%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Georgia%27 font-size=%2722%27 font-weight=%27bold%27 fill=%27%235a4000%27%3EY%3C/text%3E%3C/svg%3E">
-<meta property="og:title" content="YACI – Yellow Analytical Cost Index">
+<meta property="og:title" content="YACIN – Yellow Analytical Cost INdex">
 <meta property="og:description" content="Full cost per sample of an analytical method as a 0–100 score with a 90% uncertainty range.">
-<meta name="description" content="YACI computes the full cost of analysing one real sample with an analytical method, split into ten cost items, and turns it into a 0–100 score with a 90% uncertainty range.">
+<meta name="description" content="YACIN computes the full cost of analysing one real sample with an analytical method, split into ten cost items, and turns it into a 0–100 score with a 90% uncertainty range.">
 <style>
 :root{
   --ink:#2a1f0a; --ink2:#4a3a18; --muted:#7a6a45; --gold:#e8b923; --gold2:#f5d76e; --amber:#b06a00;
@@ -90,11 +90,11 @@ footer .wrap{padding-top:14px;padding-bottom:18px}
     <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
       <circle cx="56" cy="56" r="54" fill="#c99a10"/><circle cx="56" cy="56" r="47" fill="#f7d774"/>
       <circle cx="56" cy="56" r="40" fill="none" stroke="#c99a10" stroke-width="2" stroke-dasharray="3 4"/>
-      <text x="56" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#5a4000">YACI</text>
+      <text x="56" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#5a4000">YACIN</text>
     </svg>
     <div>
-      <h1>Yellow Analytical Cost Index<small>The full cost of analysing one real sample, as a 0–100 score with an uncertainty range</small></h1>
-      <p>Red rates performance, green the environment, blue practicality and violet innovation. Yellow, the colour of gold, rates money. YACI adds up ten cost items per real sample, from solvents to the instrument and the analyst's time, using one published reference price list so that every rater gets the same score.</p>
+      <h1>Yellow Analytical Cost INdex<small>The full cost of analysing one real sample, as a 0–100 score with an uncertainty range</small></h1>
+      <p>Red rates performance, green the environment, blue practicality and violet innovation. Yellow, the colour of gold, rates money. YACIN adds up ten cost items per real sample, from solvents to the instrument and the analyst's time, using one published reference price list so that every rater gets the same score.</p>
       <div class="chips"><span class="chip">12 questions · about 3 min</span><span class="chip">Microextraction, paper-based and microfluidic scales</span><span class="chip">90% uncertainty range</span><span class="chip">Compare up to 10 methods · PNG, PDF and CSV</span><span class="chip">Free, no sign-in</span></div>
     </div>
   </div>
@@ -182,7 +182,7 @@ footer .wrap{padding-top:14px;padding-bottom:18px}
 <section id="v-how" class="view">
   <div class="card">
     <h2>How the score works</h2>
-    <p>YACI computes the cost of one <b>real</b> sample. Calibrators, QCs, blanks and system-suitability runs are spread over the real samples in the batch through two overhead factors.</p>
+    <p>YACIN computes the cost of one <b>real</b> sample. Calibrators, QCs, blanks and system-suitability runs are spread over the real samples in the batch through two overhead factors.</p>
     <div class="formula">k = (n + q) / n &nbsp;&nbsp;·&nbsp;&nbsp; k<sub>p</sub> = k if calibrators and QCs go through the full sample preparation, otherwise 1</div>
     <p>n is the number of real samples per batch and q the number of extra runs. k multiplies anything spent per instrument run; k<sub>p</sub> multiplies anything spent per prepared sample.</p>
     <table class="data">
@@ -217,7 +217,7 @@ footer .wrap{padding-top:14px;padding-bottom:18px}
 </div></main>
 
 <footer><div class="wrap">
-  YACI · Reference prices of December 2026 · Answers are kept only in this browser. ·
+  YACIN · Reference prices of December 2026 · Answers are kept only in this browser. ·
   Citation: to be added on publication.
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -519,7 +519,7 @@ function outerLabels(LB,cx,cy,Rs,Ro){ // labels for thin slices (1% or more), wi
 }
 function coinSVG(r, S, lo, hi, meta){
   const cx=230, cy=230, R=190, ri=118;
-  const al=r?`YACI score ${Math.round(S)} of 100, ${fmt(r.tot)} USD per real sample${lo!=null?`, 90% range ${Math.round(lo)} to ${Math.round(hi)}`:""}`:"YACI pictogram, no answers yet";
+  const al=r?`YACIN score ${Math.round(S)} of 100, ${fmt(r.tot)} USD per real sample${lo!=null?`, 90% range ${Math.round(lo)} to ${Math.round(hi)}`:""}`:"YACIN pictogram, no answers yet";
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 500" font-family="Georgia,'Times New Roman',serif" role="img" aria-label="${al}">`;
   s+=`<rect width="460" height="500" fill="#ffffff"/>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${(R+16)*KC}" fill="#e8b923"/><circle cx="${cx}" cy="${cy}" r="${(R+6)*KC}" fill="#fff8dc"/>`;
@@ -547,7 +547,7 @@ function coinSVG(r, S, lo, hi, meta){
     s+=`<circle cx="${cx}" cy="${cy}" r="${ri-6}" fill="#fffdf2" stroke="#e8b923" stroke-width="3"/>`;
     s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="20" fill="#7a6a45">Answer the</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="20" fill="#7a6a45">questions</text></g>`;
   }
-  s+=`<text x="${cx}" y="462" text-anchor="middle" font-size="20" font-weight="bold" fill="#5a4000">YACI · Yellow Analytical Cost Index</text>`;
+  s+=`<text x="${cx}" y="462" text-anchor="middle" font-size="20" font-weight="bold" fill="#5a4000">YACIN · Yellow Analytical Cost INdex</text>`;
   s+=`<text x="${cx}" y="486" text-anchor="middle" font-size="13" fill="#7a6a45">${meta}</text></svg>`;
   return s;
 }
@@ -619,7 +619,7 @@ function pdfFromCanvas(c,name){ // one-page PDF holding the page as a JPEG image
   const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
   obj(5,`5 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
   const xr=len; let x="xref\n0 6\n0000000000 65535 f \n"; for(let i=1;i<=5;i++) x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
-  push(enc(x+`trailer\n<< /Size 6 /Root 1 0 R /Info << /Title (YACI report) /Producer (YACI) >> >>\nstartxref\n${xr}\n%%EOF\n`));
+  push(enc(x+`trailer\n<< /Size 6 /Root 1 0 R /Info << /Title (YACIN report) /Producer (YACIN) >> >>\nstartxref\n${xr}\n%%EOF\n`));
   dl(name,URL.createObjectURL(new Blob(parts,{type:"application/pdf"})));
 }
 function answers(a){
@@ -635,13 +635,13 @@ function mname(){ return document.getElementById("m-name").value.trim(); }
 document.getElementById("b-png").onclick=()=>{
   if(!LAST){toast("Answer the questions first");return;}
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="Georgia,'Times New Roman',serif">${figureInner(LAST.r,LAST.S,LAST.lo,LAST.hi,LAST.meta)}</svg>`;
-  rasterize(svg,960,500,3,c=>dl("YACI_pictogram.png",c.toDataURL("image/png")));
+  rasterize(svg,960,500,3,c=>dl("YACIN_pictogram.png",c.toDataURL("image/png")));
 };
 document.getElementById("b-pdf").onclick=()=>{
   if(!LAST){toast("Answer the questions first");return;}
   const name=mname()||"Unnamed method", date=new Date().toISOString().slice(0,10), [bl]=band(LAST.S);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" font-family="Georgia,'Times New Roman',serif"><rect width="1240" height="1754" fill="#fff"/>`;
-  s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACI report</text><text x="70" y="122" font-size="23" fill="#4a3a18">${esc(cut(name,70))}</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">Yellow Analytical Cost Index</text>`;
+  s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACIN report</text><text x="70" y="122" font-size="23" fill="#4a3a18">${esc(cut(name,70))}</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">Yellow Analytical Cost INdex</text>`;
   s+=`<svg x="70" y="185" width="1100" height="573" viewBox="0 0 960 500">${figureInner(LAST.r,LAST.S,LAST.lo,LAST.hi,LAST.meta)}</svg>`;
   s+=`<rect x="70" y="785" width="1100" height="78" rx="12" fill="#fff4d6"/>`;
   s+=`<text x="95" y="818" font-size="21" fill="#2a1f0a"><tspan font-weight="bold">Score ${LAST.S.toFixed(1)}</tspan> (90% range ${LAST.lo.toFixed(0)}–${LAST.hi.toFixed(0)}) · ${bl} · ${fmt(LAST.r.tot)} USD per real sample (90% range ${fmt(LAST.clo)}–${fmt(LAST.chi)})</text>`;
@@ -653,15 +653,15 @@ document.getElementById("b-pdf").onclick=()=>{
     s+=`<text x="85" y="${y}" font-size="18" font-weight="bold" fill="#4a3a18">${esc(q)}</text>`; lines.forEach((l,j)=>{ s+=`<text x="520" y="${y+j*26}" font-size="18" fill="#2a1f0a">${esc(l)}</text>`; }); y+=lines.length*26+14; });
   s+=`<line x1="70" y1="1650" x2="1170" y2="1650" stroke="#eadfc2"/>`;
   s+=`<text x="70" y="1684" font-size="16" fill="#7a6a45">S = (100/3) × (log10 500 − log10 C), limited to 0–100. ${PL()}; every reference price and its source is listed in the tool.</text>`;
-  s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">90% ranges from 2,000 seeded draws. Generated with YACI. Citation: to be added on publication.</text></svg>`;
-  rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACI_report.pdf"));
+  s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">90% ranges from 2,000 seeded draws. Generated with YACIN. Citation: to be added on publication.</text></svg>`;
+  rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACIN_report.pdf"));
 };
 document.getElementById("b-csv").onclick=()=>{
   if(!LAST){toast("Answer the questions first");return;}
-  const L=[["YACI – Yellow Analytical Cost Index",PL()],["Method",mname()||"Unnamed method"],["Question","Answer"],...answers(A),[],["Criterion","USD per real sample","Share %"]];
+  const L=[["YACIN – Yellow Analytical Cost INdex",PL()],["Method",mname()||"Unnamed method"],["Question","Answer"],...answers(A),[],["Criterion","USD per real sample","Share %"]];
   LAST.r.C.forEach((v,i)=>L.push([CRIT[i][0]+" "+CRIT[i][1],v.toFixed(4),(100*v/LAST.r.tot).toFixed(1)]));
   L.push([],["Total cost per real sample (USD)",LAST.r.tot.toFixed(4)],["Score",LAST.S.toFixed(1)],...(CUSTOM()?[["Reference score (December 2026 prices)",LAST.refS.toFixed(1)],...Object.entries(PS.o).map(([k,v])=>["Custom price: "+pkName(k),String(v)])]:[]),["Score 90% range",LAST.lo.toFixed(1)+"–"+LAST.hi.toFixed(1)],["Band",band(LAST.S)[0]],["k / kp",LAST.r.k.toFixed(3)+" / "+LAST.r.kp.toFixed(3)]);
-  csvDl(L,"YACI_result.csv");
+  csvDl(L,"YACIN_result.csv");
 };
 function csvDl(L,name){ const csv="\ufeff"+L.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n"); dl(name,URL.createObjectURL(new Blob([csv],{type:"text/csv"}))); }
 
@@ -687,7 +687,7 @@ function intervalSVG(D){ // D sorted; returns full svg, width 1000
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ${H}" font-family="Georgia,'Times New Roman',serif"><rect width="1000" height="${H}" fill="#fff"/>`;
   [[0,25,"#f6e3c2","Very high"],[25,50,"#fbedd0","High"],[50,75,"#fdf5dd","Moderate"],[75,100,"#fffaeb","Low"]].forEach(([a,b,c,l])=>{ s+=`<rect x="${X(a)}" y="${top-8}" width="${X(b)-X(a)}" height="${D.length*rh+8}" fill="${c}"/><text x="${(X(a)+X(b))/2}" y="${top-16}" text-anchor="middle" font-size="14" fill="#8a6a2a">${l} cost</text>`; });
   [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${X(v)}" y1="${top-8}" x2="${X(v)}" y2="${top+D.length*rh}" stroke="#e2d3a8"/><text x="${X(v)}" y="${top+D.length*rh+22}" text-anchor="middle" font-size="14" fill="#7a6a45">${v}</text>`; });
-  s+=`<text x="${(x0+x1)/2}" y="${top+D.length*rh+42}" text-anchor="middle" font-size="15" fill="#5a4000">YACI score (dot) with 90% range (line)</text>`;
+  s+=`<text x="${(x0+x1)/2}" y="${top+D.length*rh+42}" text-anchor="middle" font-size="15" fill="#5a4000">YACIN score (dot) with 90% range (line)</text>`;
   D.forEach((d,i)=>{ const y=top+i*rh+rh/2; s+=`<text x="20" y="${y+6}" font-size="17" fill="#2a1f0a"><tspan font-weight="bold">#${i+1}</tspan> ${esc(cut(d.name,26))}</text>`;
     s+=`<line x1="${X(d.lo)}" y1="${y}" x2="${X(d.hi)}" y2="${y}" stroke="#8a5a00" stroke-width="3"/><line x1="${X(d.lo)}" y1="${y-7}" x2="${X(d.lo)}" y2="${y+7}" stroke="#8a5a00" stroke-width="2"/><line x1="${X(d.hi)}" y1="${y-7}" x2="${X(d.hi)}" y2="${y+7}" stroke="#8a5a00" stroke-width="2"/>`;
     s+=`<circle cx="${X(d.S)}" cy="${y}" r="8" fill="#e8b923" stroke="#5a4000" stroke-width="2"/><text x="${Math.min(X(d.hi)+12,960)}" y="${y+5}" font-size="15" fill="#4a3a18">${d.S.toFixed(1)}</text>`; });
@@ -719,13 +719,13 @@ document.getElementById("cmp-out").addEventListener("click",e=>{
   if(t.dataset.del!=null){ CMP.splice(+t.dataset.del,1); saveCmp(); cmpCount(); renderCompare(); return; }
   if(t.id==="c-clear"){ if(!confirm("Remove all methods from the comparison?")) return; CMP=[]; saveCmp(); cmpCount(); renderCompare(); return; }
   if(!CD) return;
-  if(t.id==="c-csv"){ const L=[["YACI comparison",PL()],["Rank","Method","Instrument",...CRIT.map(c=>c[0]+" "+c[1]+" (USD)"),"Total USD per real sample","Score","Score 5th pct","Score 95th pct","Band","Main cost driver"]];
-    CD.forEach((d,i)=>L.push([i+1,d.name,d.inst,...d.r.C.map(v=>v.toFixed(4)),d.r.tot.toFixed(4),d.S.toFixed(1),d.lo.toFixed(1),d.hi.toFixed(1),band(d.S)[0],d.drv])); csvDl(L,"YACI_comparison.csv"); }
-  if(t.id==="c-png"){ const svg=intervalSVG(CD), H=+svg.match(/viewBox="0 0 1000 (\d+)"/)[1]; rasterize(svg,1000,H,3,c=>dl("YACI_comparison_chart.png",c.toDataURL("image/png"))); }
+  if(t.id==="c-csv"){ const L=[["YACIN comparison",PL()],["Rank","Method","Instrument",...CRIT.map(c=>c[0]+" "+c[1]+" (USD)"),"Total USD per real sample","Score","Score 5th pct","Score 95th pct","Band","Main cost driver"]];
+    CD.forEach((d,i)=>L.push([i+1,d.name,d.inst,...d.r.C.map(v=>v.toFixed(4)),d.r.tot.toFixed(4),d.S.toFixed(1),d.lo.toFixed(1),d.hi.toFixed(1),band(d.S)[0],d.drv])); csvDl(L,"YACIN_comparison.csv"); }
+  if(t.id==="c-png"){ const svg=intervalSVG(CD), H=+svg.match(/viewBox="0 0 1000 (\d+)"/)[1]; rasterize(svg,1000,H,3,c=>dl("YACIN_comparison_chart.png",c.toDataURL("image/png"))); }
   if(t.id==="c-pdf"){ const D=CD, P=pairP(D), date=new Date().toISOString().slice(0,10);
     const chart=intervalSVG(D), CH=+chart.match(/viewBox="0 0 1000 (\d+)"/)[1], ch=Math.round(CH*1.1);
     let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" font-family="Georgia,'Times New Roman',serif"><rect width="1240" height="1754" fill="#fff"/>`;
-    s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACI comparison</text><text x="70" y="122" font-size="23" fill="#4a3a18">${D.length} methods, ranked from cheapest to most expensive per real sample</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">${PLs()}</text>`;
+    s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACIN comparison</text><text x="70" y="122" font-size="23" fill="#4a3a18">${D.length} methods, ranked from cheapest to most expensive per real sample</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">${PLs()}</text>`;
     s+=`<svg x="70" y="180" width="1100" height="${ch}" viewBox="0 0 1000 ${CH}">${inner(chart)}</svg>`;
     let y=180+ch+40; s+=`<text x="70" y="${y}" font-size="24" font-weight="bold" fill="#5a4000">Ranking</text>`; y+=34;
     const cols=[70,140,500,660,760,880,1170];
@@ -737,8 +737,8 @@ document.getElementById("cmp-out").addEventListener("click",e=>{
     D.forEach((d,j)=>{ s+=`<text x="${270+j*cw+cw/2}" y="${y}" font-size="16" font-weight="bold" text-anchor="middle" fill="#5a4000">#${j+1}</text>`; }); y+=12;
     D.forEach((d,i)=>{ s+=`<text x="78" y="${y+22}" font-size="16" fill="#2a1f0a">#${i+1} ${esc(cut(d.name,18))}</text>`;
       P[i].forEach((p,j)=>{ const x=270+j*cw; s+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="30" fill="${p==null?"#fff":p>=0.95?"#fde68a":p<=0.05?"#f5efe0":"#fffaf0"}"/><text x="${x+cw/2}" y="${y+22}" font-size="15" text-anchor="middle" fill="#2a1f0a">${p==null?"–":(100*p).toFixed(0)+"%"}</text>`; }); y+=34; });
-    s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">S = (100/3) × (log10 500 − log10 C). Generated with YACI. Citation: to be added on publication.</text></svg>`;
-    rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACI_comparison.pdf")); }
+    s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">S = (100/3) × (log10 500 − log10 C). Generated with YACIN. Citation: to be added on publication.</text></svg>`;
+    rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACIN_comparison.pdf")); }
 });
 cmpCount();
 
@@ -799,7 +799,7 @@ PT.addEventListener("click",e=>{ const b=e.target.closest("[data-ps]"); if(b){ P
   if(e.target.id==="ps-reset"){ PS.o={}; savePS(); renderPrices(); doUpdate(); toast("December 2026 prices restored"); } });
 PT.addEventListener("input",e=>{ const k=e.target.dataset.pk; if(!k) return; const v=parseFloat(e.target.value); if(isFinite(v)&&(k.startsWith("U.")?v>=1:v>=0)) PS.o[k]=v; else delete PS.o[k]; savePS(); update(); });
 renderForm(); renderPrices(); doUpdate();
-window.YACI={compute,score,central,mc,EX,INSTR}; // for verification
+window.YACI=window.YACIN={compute,score,central,mc,EX,INSTR}; // for verification
 </script>
 </body>
 </html>

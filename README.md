@@ -1,4 +1,4 @@
-# YACI – Yellow Analytical Cost Index
+# YACIN – Yellow Analytical Cost INdex
 
 A free web tool that computes the full cost of analysing one real sample with an analytical method and turns it into a 0–100 score with a 90% uncertainty range.
 
@@ -6,7 +6,7 @@ Red rates analytical performance (RAPI), green the environment (AGREE, GAPI), bl
 
 ## What it does
 
-The user answers 12 questions taken from facts a method paper normally reports (instrument, batch layout, solvent volume and grade, standards, consumables, lab-made materials, run time, auxiliary equipment, hands-on time and waste type). YACI then computes ten cost items per real sample:
+The user answers 12 questions taken from facts a method paper normally reports (instrument, batch layout, solvent volume and grade, standards, consumables, lab-made materials, run time, auxiliary equipment, hands-on time and waste type). YACIN then computes ten cost items per real sample:
 
 C1 solvents and common reagents · C2 standards and high-value reagents · C3 consumables · C4 lab-made materials · C5 main instrument (capital and service) · C6 auxiliary equipment · C7 energy · C8 gases · C9 analyst labour · C10 waste disposal.
 
@@ -34,8 +34,8 @@ By default every score uses one fixed reference price list (December 2026, a bas
 
 ## Links
 
-- Main: https://drahmedeemad-creator.github.io/YACI/
-- Mirror: https://yaci-tool.pages.dev/
+- Main: https://drahmedeemad-creator.github.io/YACIN/
+- Mirror: https://yacin-tool.pages.dev/
 - Archive (DOI): https://doi.org/10.5281/zenodo.25512486
 
 ## Use offline
