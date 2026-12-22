@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YACI – Yellow Analytical Cost Index</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23c99a10%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2725%27 fill=%27%23f7d774%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Georgia%27 font-size=%2722%27 font-weight=%27bold%27 fill=%27%235a4000%27%3EY%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="YACI – Yellow Analytical Cost Index">
+<meta property="og:description" content="Full cost per sample of an analytical method as a 0–100 score with a 90% uncertainty range.">
+<meta name="description" content="YACI computes the full cost of analysing one real sample with an analytical method, split into ten cost items, and turns it into a 0–100 score with a 90% uncertainty range.">
+<style>
+:root{
+  --ink:#2a1f0a; --ink2:#4a3a18; --muted:#7a6a45; --gold:#e8b923; --gold2:#f5d76e; --amber:#b06a00;
+  --deep:#5a4000; --cream:#fffaf0; --paper:#ffffff; --line:#eadfc2; --soft:#fff4d6; --ok:#2e7d32;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+a{color:var(--amber)}
+header.hero{background:linear-gradient(135deg,#fff3c4 0%,#f7d774 45%,#e8b923 100%);border-bottom:1px solid #d9a91a}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hero .wrap{display:flex;gap:28px;align-items:center;padding-top:26px;padding-bottom:22px}
+.hero h1{font-family:var(--serif);font-size:44px;line-height:1.05;margin:0;color:var(--deep);letter-spacing:.5px}
+.hero h1 small{display:block;font-size:19px;font-weight:normal;color:var(--ink2);margin-top:6px;letter-spacing:0}
+.hero p{margin:10px 0 0;max-width:720px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.7);border:1px solid rgba(90,64,0,.25);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--deep)}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:600 14px var(--sans);color:var(--muted);cursor:pointer}
+nav.tabs button.on{color:var(--deep);border-bottom-color:var(--gold)}
+nav.tabs .sp{flex:1}
+nav.tabs select{font:14px var(--sans);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--cream);color:var(--ink)}
+main .wrap{padding-top:22px;padding-bottom:40px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:22px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.hero h1{font-size:34px}.res{position:static!important}}
+@media(max-width:640px){.hero .wrap{flex-direction:column;align-items:flex-start;gap:12px}.hero svg{width:72px;height:72px}.hero h1{font-size:30px}nav.tabs button{padding:10px 9px;font-size:13px}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 0 rgba(90,64,0,.04)}
+.card h2{font-family:var(--serif);font-size:21px;margin:0 0 4px;color:var(--deep)}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.q{padding:12px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0}
+.q .lab{font-weight:650;margin-bottom:7px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.q .num{display:inline-block;min-width:26px;height:22px;border-radius:11px;background:var(--gold);color:var(--deep);font:700 12px/22px var(--sans);text-align:center}
+.q .tag{font-weight:500;font-size:12px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{border:1px solid var(--line);background:var(--cream);border-radius:9px;padding:6px 11px;font:13.5px var(--sans);color:var(--ink);cursor:pointer;transition:.12s}
+.opt:hover{border-color:var(--gold)}
+.opt.on{background:var(--gold);border-color:#c99a10;color:var(--deep);font-weight:650;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.exact{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+input[type=number],input[type=text]{font:14px var(--sans);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:110px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.res{position:sticky;top:62px}
+.res .card{padding:16px}
+#coinbox svg{width:100%;height:auto;display:block}
+.score-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.band{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.legend{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.legend td{padding:4px 4px;border-top:1px solid var(--line)}
+.legend td.r{text-align:right;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid #d6b85a}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid #c99a10;background:var(--gold);color:var(--deep);font:650 13.5px var(--sans);padding:8px 13px;border-radius:9px;cursor:pointer}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+.note{font-size:12.5px;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:17px;color:var(--deep);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:650;color:var(--ink2)}
+table.data{width:100%;border-collapse:collapse;font-size:13.5px}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.data th{background:var(--soft);color:var(--deep);font-weight:700}
+table.data td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.formula{font-family:var(--serif);font-size:17px;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:780px){.cmp{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:12.5px}
+footer .wrap{padding-top:14px;padding-bottom:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:9px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+      <circle cx="56" cy="56" r="54" fill="#c99a10"/><circle cx="56" cy="56" r="47" fill="#f7d774"/>
+      <circle cx="56" cy="56" r="40" fill="none" stroke="#c99a10" stroke-width="2" stroke-dasharray="3 4"/>
+      <text x="56" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#5a4000">YACI</text>
+    </svg>
+    <div>
+      <h1>Yellow Analytical Cost Index<small>The full cost of analysing one real sample, as a 0–100 score with an uncertainty range</small></h1>
+      <p>Red rates performance, green the environment, blue practicality and violet innovation. Yellow, the colour of gold, rates money. YACI adds up ten cost items per real sample, from solvents to the instrument and the analyst's time, using one published reference price list so that every rater gets the same score.</p>
+      <div class="chips"><span class="chip">12 questions · about 3 min</span><span class="chip">Microextraction, paper-based and microfluidic scales</span><span class="chip">90% uncertainty range</span><span class="chip">Compare up to 10 methods · PNG, PDF and CSV</span><span class="chip">Free, no sign-in</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button data-v="assess" class="on">Assess a method</button>
+  <button data-v="compare">Compare methods</button>
+  <button data-v="prices">Reference prices</button>
+  <button data-v="how">How the score works</button>
+  <span class="sp"></span>
+  <select id="example" aria-label="Load an example">
+    <option value="">Load an example…</option>
+    <option value="hplc">HPLC-UV with protein precipitation (plasma)</option>
+    <option value="lcms">LC-MS/MS with labelled IS</option>
+    <option value="micro">Microextraction + UV-Vis</option>
+    <option value="paper">Paper-based smartphone sensor</option>
+    <option value="reset">Clear all answers</option>
+  </select>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= ASSESS ================= -->
+<section id="v-assess" class="view on">
+ <div class="grid">
+  <div id="form"></div>
+  <aside class="res">
+   <div class="card">
+     <div id="coinbox"></div>
+     <div class="kpi">
+       <div><b id="k-cost">–</b><span>USD per real sample</span></div>
+       <div><b id="k-range">–</b><span>90% range of score</span></div>
+       <div><b id="k-k">–</b><span>batch overhead k / k<sub>p</sub></span></div>
+     </div>
+     <p class="note" id="driver" style="margin:10px 0 0"></p>
+     <table class="legend" id="legend"></table>
+     <div class="btns">
+       <button class="btn ghost" id="b-png">Download PNG</button>
+       <button class="btn ghost" id="b-pdf">Download PDF report</button>
+       <button class="btn ghost" id="b-csv">Export CSV</button>
+     </div>
+     <div class="row" style="margin-top:12px;align-items:flex-end">
+       <label style="flex:1;min-width:180px">Method name (for the report and the comparison)<br><input type="text" id="m-name" placeholder="e.g. Proposed method or Ref. 12" style="width:100%"></label>
+       <button class="btn" id="b-add">Add to comparison</button>
+     </div>
+     <p class="note" id="cmp-count" style="margin:6px 0 0"></p>
+     <details>
+       <summary>Local currency (does not change the score)</summary>
+       <p class="note">The score always uses the reference price list. Enter your own exchange rate, wage and electricity price to see what one sample costs in your lab.</p>
+       <div class="row">
+         <label>Currency <input type="text" id="lc-code" value="EGP" style="width:70px"></label>
+         <label>Units per USD <input type="number" id="lc-rate" step="any" min="0"></label>
+       </div>
+       <div class="row" style="margin-top:8px">
+         <label>Analyst wage per hour <input type="number" id="lc-wage" step="any" min="0"></label>
+         <label>Electricity per kWh <input type="number" id="lc-elec" step="any" min="0"></label>
+       </div>
+       <p id="lc-out" style="font-weight:650;color:var(--deep);margin:10px 0 0"></p>
+     </details>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<!-- ================= COMPARE ================= -->
+<section id="v-compare" class="view">
+  <div class="card">
+    <h2>Compare up to 10 methods</h2>
+    <p class="sub">Add methods from the Assess tab. All methods use the same 2,000 random price sets, so differences reflect the methods, not price noise.</p>
+    <div id="cmp-out"></div>
+  </div>
+</section>
+
+<!-- ================= PRICES ================= -->
+<section id="v-prices" class="view">
+  <div class="card">
+    <h2>Reference prices (December 2026)</h2>
+    <p class="sub">Every score is computed with these values. Each range is low – central – high, in USD. The central value gives the score; the range feeds the uncertainty band. Rows marked "Estimate" have no single catalogue source and carry wide ranges.</p>
+    <div id="price-tables"></div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="v-how" class="view">
+  <div class="card">
+    <h2>How the score works</h2>
+    <p>YACI computes the cost of one <b>real</b> sample. Calibrators, QCs, blanks and system-suitability runs are spread over the real samples in the batch through two overhead factors.</p>
+    <div class="formula">k = (n + q) / n &nbsp;&nbsp;·&nbsp;&nbsp; k<sub>p</sub> = k if calibrators and QCs go through the full sample preparation, otherwise 1</div>
+    <p>n is the number of real samples per batch and q the number of extra runs. k multiplies anything spent per instrument run; k<sub>p</sub> multiplies anything spent per prepared sample.</p>
+    <table class="data">
+      <tr><th>#</th><th>Criterion</th><th>Cost per real sample (USD)</th></tr>
+      <tr><td>C1</td><td>Solvents and common reagents</td><td>V × P<sub>grade</sub> × k</td></tr>
+      <tr><td>C2</td><td>Standards and high-value reagents</td><td>c<sub>2</sub> × k</td></tr>
+      <tr><td>C3</td><td>Consumables</td><td>Σ price ÷ uses, × k (per run) or × k<sub>p</sub> (per prepared sample)</td></tr>
+      <tr><td>C4</td><td>Lab-made materials</td><td>c<sub>4</sub> × k<sub>p</sub></td></tr>
+      <tr><td>C5</td><td>Main instrument</td><td>Price × (1 ÷ (L × H) + s ÷ H) × t × k</td></tr>
+      <tr><td>C6</td><td>Auxiliary equipment</td><td>Σ Price<sub>j</sub> × (1 ÷ (L × H) + s ÷ H) × m<sub>j</sub> × k<sub>p</sub></td></tr>
+      <tr><td>C7</td><td>Energy</td><td>e × (W × t × k + Σ w<sub>j</sub> × m<sub>j</sub> × k<sub>p</sub>)</td></tr>
+      <tr><td>C8</td><td>Gases</td><td>g × t × k</td></tr>
+      <tr><td>C9</td><td>Analyst labour</td><td>wage × h × k<sub>p</sub></td></tr>
+      <tr><td>C10</td><td>Waste disposal</td><td>V × k × D<sub>type</sub></td></tr>
+    </table>
+    <p class="note">V = litres per run; t = instrument hours per run; m<sub>j</sub> = auxiliary hours per prepared sample; h = hands-on hours per prepared sample; L = 10 years; H = 1,500 usable hours per year; s = annual service share; W, w<sub>j</sub> = power in kW; e = electricity price; g = gas cost per instrument hour; D = disposal price per litre.</p>
+    <h2 style="margin-top:16px">Score</h2>
+    <div class="formula">C = Σ C<sub>i</sub> &nbsp;&nbsp;·&nbsp;&nbsp; S = (100 / 3) × (log<sub>10</sub> 500 − log<sub>10</sub> C), limited to 0–100</div>
+    <p>0.50 USD per sample scores 100 and 500 USD scores 0. Every tenfold rise in cost lowers the score by 33.3 points. The score uses the central value of every input; the 90% range comes from 2,000 random draws (fixed seed, so the same answers always give the same range): answer ranges are sampled evenly; each price is drawn half the time between its low and central value and half the time between its central and high value, so its median is the central value.</p>
+    <table class="data" style="max-width:560px">
+      <tr><th>Score</th><th>Band</th><th>Cost per real sample (USD)</th></tr>
+      <tr><td>75–100</td><td>Low cost</td><td class="r">≤ 2.81</td></tr>
+      <tr><td>50–74</td><td>Moderate cost</td><td class="r">2.81 – 15.8</td></tr>
+      <tr><td>25–49</td><td>High cost</td><td class="r">15.8 – 88.9</td></tr>
+      <tr><td>0–24</td><td>Very high cost</td><td class="r">&gt; 88.9</td></tr>
+    </table>
+    <h2 style="margin-top:16px">Comparing methods</h2><p>Up to 10 methods can be compared. They are ranked by central cost per real sample, shown on one chart with their 90% ranges, and every pair is tested with the same 2,000 price draws: a method is called cheaper than another only when it costs less in at least 95% of the paired draws.</p>
+    <p class="note">One-time method development and validation are not part of C. Local currency, wage and electricity give a second figure in the user's currency and never change the score.</p>
+  </div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">
+  YACI · Reference prices of December 2026 · Answers are kept only in this browser. ·
+  Citation: to be added on publication.
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===================== REFERENCE PRICES (DECEMBER 2026) ===================== */
+const CONST = { L:10, H:1500, wage:27.78, elec:0.172, svc:[0.05,0.08,0.12], Cmin:0.5, Cmax:500 };
+const SRC = {
+  labxHPLC:["LabX, HPLC systems price range (2026)","https://www.labx.com/hplc-systems"],
+  labxHPLCg:["LabX, HPLC equipment buyer's guide","https://www.labx.com/resources/the-best-hplc-equipment-a-buyers-guide-to-price-and-features/4948"],
+  labxGC:["LabX, best GC systems 2026","https://www.labx.com/resources/the-best-gas-chromatography-gc-systems-of-2026-a-buyers-review-of-price-and-features/4814"],
+  labxCE:["LabX, capillary electrophoresis prices","https://www.labx.com/resources/capillary-electrophoresis-instrument-price-and-cost-considerations/1142"],
+  labxFTIR:["LabX, best FTIR systems 2026","https://www.labx.com/resources/the-best-infrared-and-ftir-spectroscopy-systems-of-2026-a-buyers-review-of-price-and-fea/4826"],
+  hcftir:["HC FTIR, infrared spectrometer price guide (2025)","https://www.hcftir.com/?p=6105"],
+  labxMS:["LabX, mass spectrometer price ranges","https://www.labx.com/mass-spectrometer"],
+  excedrMS:["Excedr, mass spectrometer pricing (public tender records)","https://www.excedr.com/blog/mass-spectrometer-pricing-guide"],
+  srcGCMS:["Sourcify, GC-MS pricing guide","https://www.sourcifychina.com/gc-mass-spec-price/"],
+  lmICP:["Lab Manager, guide to purchasing ICP-OES or ICP-MS","https://www.labmanager.com/lab-manager-s-independent-guide-to-purchasing-an-icp-oes-or-icp-ms-system-34905"],
+  labxICP:["LabX, best ICP-MS systems 2026","https://www.labx.com/resources/the-best-icp-ms-systems-of-2026-a-buyers-guide-to-price-and-features/4945"],
+  labxAAS:["LabX, best AAS systems","https://www.labx.com/resources/the-best-atomic-absorption-spectroscopy-aas-systems-of-2026/4824"],
+  jenway:["TEquipment, Jenway 6305 UV/Vis list price","https://www.tequipment.net/life-sciences-equipment/Spectrophotometer/"],
+  labxUVF:["LabX, UV-Vis and fluorescence spectrophotometers (new 3,000–60,000 USD)","https://labx.com/spectrophotometer-uv-vis-fluor"],
+  labxUV:["LabX, best spectrophotometers 2027","https://www.labx.com/resources/the-best-spectrophotometers-of-2027-a-buyers-review-of-price-and-features/4825"],
+  ossilaF:["Ossila, spectrofluorometer price comparison","https://www.ossila.com/pages/spectrofluorometer-features"],
+  nanosci:["NanoScience, potentiostat cost","https://nanoscience.com/?p=53501"],
+  ossilaP:["Ossila, potentiostat price","https://www.ossila.com/products/potentiostat"],
+  smart:["Sensors 2017 review table: smartphone spectrometer cost","https://pmc.ncbi.nlm.nih.gov/articles/PMC5492046/table/sensors-17-01453-t003"],
+  life10:["Spectroscopy Online: instruments owned 10 years or more","https://www.spectroscopyonline.com/view/how-select-icp-ms-system-some-important-considerations"],
+  peak:["Peak Scientific, nitrogen generator vs cylinder costs for one LC-MS","https://www.peakscientific.com/nitrogen-gas-costs/"],
+  agHe:["Agilent, helium conservation calculator (annual gas cost example)","https://agilent.com/en/product/gas-chromatography/gc-systems/helium-conservation-cost-savings-calculator"],
+  scimed:["SciMed, ICP-MS argon costs","https://www.scimed.co.uk/wp-content/uploads/2025/07/ICP-MS-argon-costs-web.pdf"],
+  zoroMeOH:["Zoro, methanol HPLC grade 4 L","https://zoro.com/labchem-chemical-methanol-hplc-grade-4l-lc168104/i/G403616027"],
+  tfACN:["Thermo Fisher, acetonitrile for HPLC 4 L","https://www.thermofisher.com/order/catalog/product/610010040"],
+  sigACN:["Sigma-Aldrich, acetonitrile LiChrosolv 4 L","https://www.sigmaaldrich.com/US/en/product/mm/114291"],
+  sigMS:["Sigma-Aldrich, methanol OmniSolv LC/MS 4 L","https://sigmaaldrich.com/CA/en/product/mm/mx0480"],
+  fisherMS:["Fisher Scientific, methanol LC-MS grade","https://www.fishersci.com/shop/products/methanol-lc-ms-grade-99-8-thermo-scientific/AA47192M6"],
+  fisherEtOH:["Fisher Scientific (CA), reagent alcohol 4 L","https://fishersci.ca/shop/products/reagent-alcohol-acs-reagent-absolute-anhydrous-denatured-ethanol-reagents/p-200021209"],
+  sigEtOH:["Sigma-Aldrich, ethanol EMPARTA ACS 4 L","https://www.sigmaaldrich.com/US/en/product/mm/107017"],
+  ceril:["Cerilliant, internal standards list prices","https://www.cerilliant.com/shoponline/product_cat_list.aspx?prodcat=73"],
+  vwrKit:["Avantor/VWR, DS-DNA quant kit (per-assay price)","https://www.avantorsciences.com/us/en/product/NA6158403/vwr-fluorometer"],
+  tfCol:["Thermo Fisher, Acclaim 120 C18 150 × 4.6 mm","https://www.thermofisher.com/order/catalog/product/059148"],
+  lcgcCol:["LCGC, column lifetime survey (500–1000+ injections)","https://chromatographyonline.com/view/column-protection-three-easy-steps-0"],
+  agVial:["Agilent, 2 mL screw-top vials and caps, 100/pk","https://www.agilent.com/store/productDetail.jsp?catalogId=5182-0864"],
+  zoroFilt:["Zoro, 0.22 µm 13 mm syringe filters, 100/pk","https://www.zoro.com/celltreat-syringe-filter-022-micron-m-pk100-229777/i/G3894506"],
+  sigFilt:["Sigma-Aldrich, Millex PVDF 13 mm, 100/pk","https://www.sigmaaldrich.com/US/en/product/mm/slgvx13"],
+  agSPE:["Agilent, Bond Elut C18 500 mg, 50/pk","https://www.agilent.com/store/de_DE/Prod-12102028/12102028"],
+  tfSPE:["Thermo Fisher, HyperSep C18 500 mg, 50/pk","https://www.thermofisher.com/order/catalog/product/60108-786"],
+  unicef:["UNICEF supply catalogue, micro centrifuge","https://sd-scat-prod.unicef.org/all-materials/clinical-laboratory/lab-equipment.html?p=2"],
+  marshall:["Marshall Scientific, centrifuges, rotavapor, freeze dryer","https://www.marshallscientific.com/Default.asp"],
+  newegg:["Newegg, rotary evaporator and freeze dryer listings","https://www.newegg.com/Laboratory-Supplies/SubCategory/ID-3494/Page-6"],
+  newlife:["New Life Scientific, microwave digesters","https://newlifescientific.com/collections/all-sales?page=5"],
+  humboldt:["Cal Poly Humboldt, hazardous waste disposal costs","https://www.humboldt.edu/sites/default/files/risk-safety/2024-06/waste-min-bulletin03.pdf"],
+  mst:["Missouri S&T, waste cost allocation","https://ehs.mst.edu/hazardouswaste/management/hazwastemgmtwmbaseln/"],
+  bls:["US BLS, chemical technicians, median pay 2024","https://www.bls.gov/ooh/life-physical-and-social-science/chemical-technicians.htm"],
+  gpp:["GlobalPetrolPrices, world average business electricity price (Q3 2026)","https://www.globalpetrolprices.com/usa/electricity_prices/"],
+  est:["Estimate (no single catalogue source)",""]
+};
+// Instruments: price [low, central, high] USD; kW (estimated rated power); default gas
+const INSTR = [
+ {id:"none", l:"None or simple kit", p:[0,100,1000], kw:0, gas:"none", src:["est"]},
+ {id:"port", l:"Portable, smartphone, paper-based or microfluidic reader", p:[100,500,4000], kw:0.01, gas:"none", src:["smart"]},
+ {id:"uv", l:"UV-Vis", p:[5000,10000,25000], kw:0.15, gas:"none", src:["jenway","labxUV","labxUVF"]},
+ {id:"fl", l:"Spectrofluorimeter", p:[14000,30000,60000], kw:0.3, gas:"none", src:["ossilaF"]},
+ {id:"ir", l:"FTIR, NIR or Raman", p:[15000,35000,75000], kw:0.2, gas:"none", src:["labxFTIR","hcftir"]},
+ {id:"ec", l:"Electrochemical workstation", p:[2000,10000,30000], kw:0.05, gas:"none", src:["ossilaP","nanosci"]},
+ {id:"hplc", l:"HPLC or UHPLC (UV, DAD or FLD)", p:[20000,50000,110000], kw:1.0, gas:"none", src:["labxHPLCg","labxHPLC"]},
+ {id:"gc", l:"GC-FID or ECD", p:[25000,45000,75000], kw:1.5, gas:"cyl", src:["labxGC"]},
+ {id:"ce", l:"CE", p:[40000,60000,100000], kw:0.5, gas:"none", src:["labxCE"]},
+ {id:"gcms", l:"GC-MS", p:[50000,100000,200000], kw:2.0, gas:"cyl", src:["srcGCMS"]},
+ {id:"lcms", l:"LC-MS/MS or LC-HRMS", p:[150000,350000,600000], kw:4.0, gas:"gen", src:["labxMS","excedrMS"]},
+ {id:"aas", l:"AAS or ICP-OES", p:[20000,50000,90000], kw:3.0, gas:"ar", src:["labxAAS","lmICP"]},
+ {id:"icpms", l:"ICP-MS", p:[130000,180000,320000], kw:4.5, gas:"ar", src:["lmICP","labxICP"]}
+];
+const GAS = {
+ none:{l:"None", p:[0,0,0], src:[]},
+ gen:{l:"N₂ generator", p:[1,2.7,4], src:["peak"]},
+ cyl:{l:"N₂, He or fuel-gas cylinders", p:[0.3,0.7,2], src:["agHe"]},
+ ar:{l:"Argon (ICP)", p:[3,8,16], src:["scimed"]}
+};
+const GRADE = {
+ aq:{l:"Water or aqueous buffer", p:[1,3,10], src:["est"]},
+ low:{l:"Ethanol, acetone or other reagent-grade solvent", p:[30,60,100], src:["fisherEtOH","sigEtOH"]},
+ hplc:{l:"HPLC-grade methanol or acetonitrile", p:[36,80,156], src:["zoroMeOH","tfACN","sigACN"]},
+ ms:{l:"LC-MS grade or specialty (chlorinated, deuterated, ionic liquid)", p:[84,150,300], src:["sigMS","fisherMS"]}
+};
+const HV = {
+ std:{l:"Unlabelled reference standard only", p:[0.01,0.05,0.3], src:["est"]},
+ der:{l:"Derivatising reagent, enzyme or probe", p:[0.1,0.5,2], src:["est"]},
+ is:{l:"Isotope-labelled internal standard", p:[0.02,0.3,3], src:["ceril","est"]},
+ kit:{l:"Antibody, aptamer or commercial kit", p:[0.5,1.5,15], src:["vwrKit","est"]}
+};
+const CONS = {
+ col:{l:"Column or capillary", p:[500,890,1130], uses:[500,1000,2000], per:"run", src:["tfCol","lcgcCol"]},
+ vial:{l:"Autosampler vial", p:[0.3,0.88,1.2], per:"run", src:["agVial"]},
+ filt:{l:"Syringe filter", p:[0.6,1.0,3.7], per:"prep", src:["zoroFilt","sigFilt"]},
+ spe:{l:"SPE cartridge or d-SPE kit", p:[3,4.5,6], per:"prep", src:["agSPE","tfSPE"]},
+ tips:{l:"Disposable tubes and tips", p:[0.1,0.3,0.6], per:"prep", src:["est"]},
+ sens:{l:"Single-use sensor, screen-printed electrode, strip or cuvette", p:[0.5,3,8], per:"run", src:["est"]},
+ chip:{l:"Microfluidic chip or paper-based device", p:[0.05,1,5], per:"run", src:["est"]}
+};
+const LAB = {
+ none:{l:"None", p:[0,0,0], src:[]},
+ simple:{l:"Simple and reused more than 20 times", p:[0.01,0.05,0.2], src:["est"]},
+ few:{l:"Used fewer than 20 times", p:[0.1,0.5,2], src:["est"]},
+ multi:{l:"Multi-step synthesis (MOF, MIP, nanomaterial, nanocomposite), fewer than 20 uses", p:[0.5,3,10], src:["est"]}
+};
+const AUX = {
+ cen:{l:"Centrifuge", p:[1250,5000,12000], kw:0.4, m:[0.4,1,2.5], src:["unicef","marshall"]},
+ vor:{l:"Vortex or shaker", p:[200,400,800], kw:0.05, m:[0.5,1,2], src:["est"]},
+ ult:{l:"Ultrasonic bath", p:[300,1000,2500], kw:0.2, m:[0.3,1,3], src:["est"]},
+ eva:{l:"N₂ or rotary evaporator", p:[1000,5000,8000], kw:0.8, m:[0.5,2,5], src:["newegg","marshall"]},
+ hea:{l:"Heating block, water bath or oven", p:[300,1500,4000], kw:0.5, m:[0.5,2,5], src:["est"]},
+ mic:{l:"Microwave digester", p:[6500,25000,60000], kw:1.5, m:[2,5,10], src:["newlife","est"]},
+ fre:{l:"Freeze-dryer", p:[4700,15000,26000], kw:1.0, m:[3,10,30], src:["newegg","marshall"]}
+};
+const DISP = {
+ aq:{l:"Aqueous, non-hazardous", p:[0,0.1,0.5], src:["est"]},
+ org:{l:"Organic solvents", p:[1.6,1.85,4], src:["mst","humboldt"]},
+ haz:{l:"Halogenated, heavy-metal or biohazardous", p:[1.6,5,40], src:["humboldt"]}
+};
+const BINS = {
+ vol:[["≤ 0.1 mL (microextraction)",0.01,0.1],["0.1–1 mL",0.1,1],["1–5 mL",1,5],["5–20 mL",5,20],["20–50 mL",20,50],["50–150 mL",50,150]],
+ time:[["≤ 2 min",0.5,2],["2–5 min",2,5],["5–10 min",5,10],["10–20 min",10,20],["20–40 min",20,40],["40–90 min",40,90]],
+ hands:[["≤ 2 min",0.5,2],["2–5 min",2,5],["5–15 min",5,15],["15–30 min",15,30],["30–60 min",30,60],["60–120 min",60,120]]
+};
+const CRIT = [
+ ["C1","Solvents and common reagents"],["C2","Standards and high-value reagents"],["C3","Consumables"],
+ ["C4","Lab-made materials"],["C5","Main instrument"],["C6","Auxiliary equipment"],["C7","Energy"],
+ ["C8","Gases"],["C9","Analyst labour"],["C10","Waste disposal"]
+];
+
+/* ===================== STATE ===================== */
+const DEF = {inst:null, n:20, q:9, prep:null, vol:null, volX:"", grade:null, hv:null, cons:[], lab:null,
+             time:null, timeX:"", aux:[], gas:null, hands:null, handsX:"", disp:null};
+let A = load() || JSON.parse(JSON.stringify(DEF));
+function load(){ try{ const s=localStorage.getItem("yaci1"); return s?Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(s)):null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem("yaci1",JSON.stringify(A)); }catch(e){} }
+
+/* ===================== RNG + SAMPLERS ===================== */
+function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// split-uniform: half of the draws between low and central, half between central and high, so the median equals the central value
+function tri(u,a,c,b){ return u<0.5 ? a+(c-a)*(u/0.5) : c+(b-c)*((u-0.5)/0.5); }
+// every price key, in a fixed order, so paired draws share prices
+const PKEYS = [];
+INSTR.forEach(o=>PKEYS.push(["I."+o.id,o.p])); PKEYS.push(["svc",CONST.svc]);
+Object.entries(GAS).forEach(([k,o])=>PKEYS.push(["G."+k,o.p]));
+Object.entries(GRADE).forEach(([k,o])=>PKEYS.push(["R."+k,o.p]));
+Object.entries(HV).forEach(([k,o])=>PKEYS.push(["H."+k,o.p]));
+Object.entries(CONS).forEach(([k,o])=>{PKEYS.push(["K."+k,o.p]); if(o.uses) PKEYS.push(["U."+k,o.uses]);});
+Object.entries(LAB).forEach(([k,o])=>PKEYS.push(["M."+k,o.p]));
+Object.entries(AUX).forEach(([k,o])=>{PKEYS.push(["X."+k,o.p]); PKEYS.push(["T."+k,o.m]);});
+Object.entries(DISP).forEach(([k,o])=>PKEYS.push(["D."+k,o.p]));
+const PMAP = Object.fromEntries(PKEYS);
+/* price set: the official reference prices (December 2026) or the user's own prices */
+let PS=(()=>{ try{ return Object.assign({mode:"ref",o:{}},JSON.parse(localStorage.getItem("yaci1_ps"))||{}); }catch(e){ return {mode:"ref",o:{}}; } })();
+function savePS(){ try{ localStorage.setItem("yaci1_ps",JSON.stringify(PS)); }catch(e){} }
+const CUSTOM=()=>PS.mode==="custom";
+function PV(k){ return (CUSTOM()&&PS.o[k]!=null)?PS.o[k]:PMAP[k][1]; }
+function PR(k){ const r=PMAP[k]; if(!(CUSTOM()&&PS.o[k]!=null)) return r; const o=PS.o[k]; return r[1]>0?r.map(x=>x*o/r[1]):[o*0.75,o,o*1.25]; }
+function WAGE(){ return (CUSTOM()&&PS.o.wage!=null)?PS.o.wage:CONST.wage; }
+function ELEC(){ return (CUSTOM()&&PS.o.elec!=null)?PS.o.elec:CONST.elec; }
+function PL(){ return CUSTOM()?"Custom prices (not comparable with reference scores)":"Reference prices of December 2026"; }
+function PLs(){ return CUSTOM()?"Custom prices":"Reference prices Dec 2026"; }
+function withRef(fn){ const m=PS.mode; PS.mode="ref"; try{ return fn(); } finally{ PS.mode=m; } }
+const central = { p:k=>PV(k), bin:(a,b)=>(a+b)/2, ex:x=>x };
+function randomSampler(rp, ra){
+  const cache={}; PKEYS.forEach(([k])=>{ const r=PR(k); cache[k]=tri(rp(),r[0],r[1],r[2]); });
+  return { p:k=>cache[k], bin:(a,b)=>a+(b-a)*ra(), ex:x=>x*(0.9+0.2*ra()) };
+}
+
+/* ===================== MODEL ===================== */
+function ready(a){ return a.inst && a.prep && a.vol!=null && a.grade && a.hv && a.lab && a.time!=null && a.hands!=null && a.disp && a.n!=="" && a.n>0 && a.q!=="" && a.q>=0; }
+function num(v){ const x=parseFloat(v); return isFinite(x)&&x>=0?x:null; }
+function compute(a, S, loc){
+  const n=+a.n, q=+a.q, k=(n+q)/n, kp=(a.prep==="yes")?k:1;
+  const vx=num(a.volX), tx=num(a.timeX), hx=num(a.handsX);
+  const vb=BINS.vol[a.vol], tb=BINS.time[a.time], hb=BINS.hands[a.hands];
+  const V=(vx!=null?S.ex(vx):S.bin(vb[1],vb[2]))/1000;      // L per run
+  const t=(tx!=null?S.ex(tx):S.bin(tb[1],tb[2]))/60;        // h per run
+  const h=(hx!=null?S.ex(hx):S.bin(hb[1],hb[2]))/60;        // h per prepared sample
+  const inst=INSTR.find(o=>o.id===a.inst);
+  const svc=S.p("svc"), rate=1/(CONST.L*CONST.H)+svc/CONST.H;
+  const wage=loc?loc.wage:WAGE(), elec=loc?loc.elec:ELEC();
+  const C=new Array(10).fill(0);
+  C[0]=V*S.p("R."+a.grade)*k;
+  C[1]=S.p("H."+a.hv)*k;
+  a.cons.forEach(c=>{ const o=CONS[c]; let u=S.p("K."+c); if(o.uses) u=u/S.p("U."+c); C[2]+=u*(o.per==="run"?k:kp); });
+  C[3]=S.p("M."+a.lab)*kp;
+  C[4]=S.p("I."+inst.id)*rate*t*k;
+  let auxKWh=0;
+  a.aux.forEach(x=>{ const m=S.p("T."+x)/60; C[5]+=S.p("X."+x)*rate*m*kp; auxKWh+=AUX[x].kw*m*kp; });
+  const kWh=inst.kw*t*k+auxKWh;
+  C[6]=elec*kWh;
+  const gas=a.gas||inst.gas; C[7]=S.p("G."+gas)*t*k;
+  C[8]=wage*h*kp;
+  C[9]=V*k*S.p("D."+a.disp);
+  if(loc){ // other items converted from USD; wage and electricity already local
+    for(const i of [0,1,2,3,4,5,7,9]) C[i]*=loc.rate;
+  }
+  const tot=C.reduce((s,x)=>s+x,0);
+  return {C, tot, k, kp, kWh};
+}
+function score(C){ if(C<=0) return 100; const s=(100/3)*(Math.log10(CONST.Cmax)-Math.log10(C)); return Math.max(0,Math.min(100,s)); }
+function band(s){ return s>=75?["Low cost","#fde68a","#5a4000"]:s>=50?["Moderate cost","#fbbf24","#4a3000"]:s>=25?["High cost","#d97706","#fff"]:["Very high cost","#92400e","#fff"]; }
+function mc(a, N=2000){
+  const rp=mulberry(20261222), ra=mulberry(777);
+  const Ss=[], Cs=[];
+  for(let i=0;i<N;i++){ const r=compute(a, randomSampler(rp,ra)); Cs.push(r.tot); Ss.push(score(r.tot)); }
+  return {Ss,Cs};
+}
+function pct(arr,p){ const s=[...arr].sort((x,y)=>x-y); const i=(s.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return s[lo]+(s[hi]-s[lo])*(i-lo); }
+
+/* ===================== FORM ===================== */
+const F = document.getElementById("form");
+function opts(key, list, multi){
+  return `<div class="opts">`+list.map(([v,l])=>{
+    const on = multi ? A[key].includes(v) : String(A[key])===String(v);
+    return `<button class="opt${on?" on":""}" aria-pressed="${on}" data-k="${key}" data-v="${v}" data-m="${multi?1:0}">${l}</button>`;
+  }).join("")+`</div>`;
+}
+function Q(no, title, tag, body){ return `<div class="q"><div class="lab"><span class="num">${no}</span>${title}${tag?`<span class="tag">${tag}</span>`:""}</div>${body}</div>`; }
+function exact(key, unit){ return `<div class="exact">Exact value: <input type="number" step="any" min="0" data-x="${key}" value="${A[key]}"> ${unit} <span>(overrides the range; uncertainty ±10%)</span></div>`; }
+function renderForm(){
+  const instGas = A.inst ? INSTR.find(o=>o.id===A.inst).gas : null;
+  F.innerHTML = `
+  <div class="card"><h2>Setup</h2><p class="sub">The instrument class and the batch layout as reported in the method paper.</p>
+   ${Q(1,"Main instrument","sets price, power, service and default gas",opts("inst",INSTR.map(o=>[o.id,o.l])))}
+   ${Q(2,"Batch layout","not stated: n = 20 and q = number of calibrators + 3",`<div class="row"><label>Real samples per batch (n) <input type="number" min="1" step="1" data-x="n" value="${A.n}"></label><label>Extra runs: calibrators, QCs, blanks, system suitability (q) <input type="number" min="0" step="1" data-x="q" value="${A.q}"></label></div>`)}
+   ${Q(3,"Are calibrators and QCs taken through the full sample preparation?","",opts("prep",[["yes","Yes (matrix-matched or extracted)"],["no","No (prepared in solvent)"]]))}
+  </div>
+  <div class="card"><h2>Reagents and standards</h2><p class="sub">C1, C2 and the waste volume for C10.</p>
+   ${Q(4,"Solvent and reagent volume per run","mobile phase (flow × run time) plus preparation solvents; C1, C10",opts("vol",BINS.vol.map((b,i)=>[i,b[0]]))+exact("volX","mL"))}
+   ${Q(5,"Main solvent grade","C1",opts("grade",Object.entries(GRADE).map(([k,o])=>[k,o.l])))}
+   ${Q(6,"Highest-value reagent per run","C2",opts("hv",Object.entries(HV).map(([k,o])=>[k,o.l])))}
+  </div>
+  <div class="card"><h2>Consumables and materials</h2><p class="sub">C3 and C4.</p>
+   ${Q(7,"Consumables used","choose all that apply; C3",opts("cons",Object.entries(CONS).map(([k,o])=>[k,o.l]),true))}
+   ${Q(8,"Lab-made material","costed per sample served; C4",opts("lab",Object.entries(LAB).map(([k,o])=>[k,o.l])))}
+  </div>
+  <div class="card"><h2>Instrument and equipment</h2><p class="sub">C5–C8. Energy (C7) follows from these answers.</p>
+   ${Q(9,"Instrument time per run, including equilibration","C5, C7, C8",opts("time",BINS.time.map((b,i)=>[i,b[0]]))+exact("timeX","min"))}
+   ${Q(10,"Auxiliary equipment","choose all that apply; C6, C7",opts("aux",Object.entries(AUX).map(([k,o])=>[k,o.l]),true))}
+   ${Q("10b","Gas supply","prefilled from question 1; change only if the method uses another supply; C8",opts("gas",Object.entries(GAS).map(([k,o])=>[k,o.l+((instGas===k&&!A.gas)?" (default)":"")])))}
+  </div>
+  <div class="card"><h2>People and waste</h2><p class="sub">C9 and C10.</p>
+   ${Q(11,"Hands-on analyst time per prepared sample","weighing, extraction, transfers, data review; C9",opts("hands",BINS.hands.map((b,i)=>[i,b[0]]))+exact("handsX","min"))}
+   ${Q(12,"Waste type","C10",opts("disp",Object.entries(DISP).map(([k,o])=>[k,o.l])))}
+  </div>`;
+  if(!A.gas && instGas){ F.querySelectorAll(`.opt[data-k="gas"][data-v="${instGas}"]`).forEach(b=>b.classList.add("on")); }
+}
+F.addEventListener("click",e=>{
+  const b=e.target.closest(".opt"); if(!b) return;
+  const k=b.dataset.k, v=b.dataset.v, multi=b.dataset.m==="1";
+  if(multi){ A[k]=A[k].includes(v)?A[k].filter(x=>x!==v):[...A[k],v]; }
+  else { A[k]=(["vol","time","hands"].includes(k))?+v:v; if(k==="inst") A.gas=null; }
+  save(); renderForm(); update();
+});
+F.addEventListener("input",e=>{
+  const x=e.target.dataset.x; if(!x) return;
+  A[x]=(x==="n"||x==="q")?(e.target.value===""?"":+e.target.value):e.target.value; save(); update();
+});
+
+/* ===================== RESULT ===================== */
+function shade(share,maxShare){ const a=[255,245,196], b=[176,106,0]; const t=maxShare>0?Math.min(1,share/maxShare):0; return "#"+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,"0")).join(""); }
+function coinSVG(r, S, lo, hi, meta){
+  const cx=230, cy=230, R=190, ri=118;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 500" font-family="Georgia,'Times New Roman',serif">`;
+  s+=`<rect width="460" height="500" fill="#ffffff"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R+16}" fill="#e8b923"/><circle cx="${cx}" cy="${cy}" r="${R+6}" fill="#fff8dc"/>`;
+  if(r){
+    const tot=r.tot, mx=Math.max(...r.C)/tot; let ang=-90;
+    r.C.forEach((v,i)=>{ if(v<=0) return; const sw=360*v/tot; const a0=ang*Math.PI/180, a1=(ang+sw)*Math.PI/180, lg=sw>180?1:0;
+      const P=(rad,a)=>[cx+rad*Math.cos(a), cy+rad*Math.sin(a)];
+      const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(ri,a1),[x3,y3]=P(ri,a0);
+      if(sw>=359.9){ s+=`<circle cx="${cx}" cy="${cy}" r="${(R+ri)/2}" fill="none" stroke="${shade(1,1)}" stroke-width="${R-ri}"/>`; }
+      else s+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${ri},${ri} 0 ${lg} 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z" fill="${shade(v/tot,mx)}" stroke="#fff" stroke-width="2.5"/>`;
+      if(sw>=14){ const am=(ang+sw/2)*Math.PI/180, [lx,ly]=P((R+ri)/2,am); s+=`<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="bold" fill="${v/tot>=0.9*mx?"#fff":"#3a2a00"}">${CRIT[i][0]}</text>`; }
+      ang+=sw; });
+    const [bl,bg]=band(S);
+    s+=`<circle cx="${cx}" cy="${cy}" r="${ri-6}" fill="#fffdf2" stroke="#e8b923" stroke-width="3"/>`;
+    s+=`<text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="68" font-weight="bold" fill="#5a4000">${Math.round(S)}</text>`;
+    s+=`<text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="19" fill="#3a2a00">${fmt(r.tot)} USD / sample</text>`;
+    if(lo!=null) s+=`<text x="${cx}" y="${cy+45}" text-anchor="middle" font-size="15" fill="#6b5a2a">90% range ${Math.round(lo)}–${Math.round(hi)}</text>`;
+    s+=`<text x="${cx}" y="${cy+68}" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a00">${bl}</text>`;
+  } else {
+    s+=`<circle cx="${cx}" cy="${cy}" r="${(R+ri)/2}" fill="none" stroke="#f3ead2" stroke-width="${R-ri}"/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${ri-6}" fill="#fffdf2" stroke="#e8b923" stroke-width="3"/>`;
+    s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="20" fill="#7a6a45">Answer the</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="20" fill="#7a6a45">questions</text>`;
+  }
+  s+=`<text x="${cx}" y="462" text-anchor="middle" font-size="20" font-weight="bold" fill="#5a4000">YACI · Yellow Analytical Cost Index</text>`;
+  s+=`<text x="${cx}" y="486" text-anchor="middle" font-size="13" fill="#7a6a45">${meta}</text></svg>`;
+  return s;
+}
+function shr(v,t){ const p=100*v/t; return v>0&&p<0.5?"&lt;1%":p.toFixed(0)+"%"; }
+function fmt(x){ return x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2); }
+let LAST=null, timer=null;
+function update(){ clearTimeout(timer); timer=setTimeout(doUpdate,60); }
+function doUpdate(){
+  const box=document.getElementById("coinbox"), leg=document.getElementById("legend");
+  if(!ready(A)){
+    const miss=[]; if(!A.inst)miss.push(1); if(A.n===""||!(A.n>0)||A.q===""||!(A.q>=0))miss.push(2); if(!A.prep)miss.push(3); if(A.vol==null)miss.push(4); if(!A.grade)miss.push(5); if(!A.hv)miss.push(6); if(!A.lab)miss.push(8); if(A.time==null)miss.push(9); if(A.hands==null)miss.push(11); if(!A.disp)miss.push(12);
+    box.innerHTML=coinSVG(null,0,0,0,PL());
+    ["k-cost","k-range","k-k"].forEach(i=>document.getElementById(i).textContent="–");
+    document.getElementById("driver").textContent = "Still to answer: question"+(miss.length>1?"s ":" ")+miss.join(", ")+". Questions 7 and 10 may stay empty.";
+    leg.innerHTML=""; document.getElementById("lc-out").textContent=""; LAST=null; return;
+  }
+  const r=compute(A,central), S=score(r.tot), m=mc(A), lo=pct(m.Ss,0.05), hi=pct(m.Ss,0.95);
+  const meta=`${PLs()} · n = ${A.n}, k = ${r.k.toFixed(2)}, kp = ${r.kp.toFixed(2)}`;
+  const im0=r.C.indexOf(Math.max(...r.C));
+  LAST={r,S,lo,hi,clo:pct(m.Cs,0.05),chi:pct(m.Cs,0.95),meta,driver:`${CRIT[im0][0]} ${CRIT[im0][1]} (${(100*r.C[im0]/r.tot).toFixed(0)}%)`};
+  LAST.refS = CUSTOM()? withRef(()=>score(compute(A,central).tot)) : null;
+  box.innerHTML=coinSVG(r,S,lo,hi,meta);
+  document.getElementById("k-cost").textContent=fmt(r.tot);
+  document.getElementById("k-range").textContent=`${Math.round(lo)}–${Math.round(hi)}`;
+  document.getElementById("k-k").textContent=`${r.k.toFixed(2)} / ${r.kp.toFixed(2)}`;
+  const imax=r.C.indexOf(Math.max(...r.C));
+  document.getElementById("driver").innerHTML=(CUSTOM()?`<span style="display:inline-block;background:#92400e;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:6px">Custom prices in use · reference score ${LAST.refS.toFixed(1)}</span><br>`:"")+`Main cost driver: <b>${CRIT[imax][0]} ${CRIT[imax][1]}</b> (${(100*r.C[imax]/r.tot).toFixed(0)}% of the cost). 90% cost range ${fmt(LAST.clo)}–${fmt(LAST.chi)} USD.`;
+  const mx=Math.max(...r.C)/r.tot;
+  leg.innerHTML=`<tr><td><b>Criterion</b></td><td class="r"><b>USD</b></td><td class="r"><b>Share</b></td></tr>`+r.C.map((v,i)=>`<tr><td><span class="sw" style="background:${v>0?shade(v/r.tot,mx):"#f2f2f2"}"></span>${CRIT[i][0]} ${CRIT[i][1]}</td><td class="r">${v.toFixed(3)}</td><td class="r">${shr(v,r.tot)}</td></tr>`).join("");
+  localCost();
+}
+function localCost(){
+  const out=document.getElementById("lc-out"); if(!LAST){out.textContent="";return;}
+  const rate=num(document.getElementById("lc-rate").value), wage=num(document.getElementById("lc-wage").value), elec=num(document.getElementById("lc-elec").value), code=document.getElementById("lc-code").value||"local";
+  if(rate==null||wage==null||elec==null){ out.textContent="Fill in all three values to see the local cost."; return; }
+  const r=compute(A,central,{rate,wage,elec});
+  out.textContent=`Local cost: ${fmt(r.tot)} ${code} per real sample (reference score unchanged: ${Math.round(LAST.S)}).`;
+}
+["lc-rate","lc-wage","lc-elec","lc-code"].forEach(id=>document.getElementById(id).addEventListener("input",localCost));
+
+/* ===================== EXPORT ===================== */
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),1800); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function cut(t,n){ t=String(t); return t.length>n?t.slice(0,n-1)+"…":t; }
+function inner(svg){ return svg.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,""); }
+function figureInner(r,S,lo,hi,meta){ // 960 × 500: coin + legend
+  const mx=Math.max(...r.C)/r.tot;
+  let leg=`<text x="500" y="70" font-size="24" font-weight="bold" fill="#5a4000">Cost per real sample</text><text x="500" y="96" font-size="15" fill="#7a6a45">USD and share of the total, ${CUSTOM()?"custom prices":"reference prices of December 2026"}</text>`;
+  r.C.forEach((v,i)=>{ const y=134+i*30; leg+=`<rect x="500" y="${y-15}" width="18" height="18" rx="3" fill="${v>0?shade(v/r.tot,mx):"#f2f2f2"}" stroke="#d6b85a"/><text x="528" y="${y}" font-size="16" fill="#2a1f0a">${CRIT[i][0]} ${CRIT[i][1]}</text><text x="860" y="${y}" font-size="16" text-anchor="end" fill="#2a1f0a">${v.toFixed(2)}</text><text x="925" y="${y}" font-size="16" text-anchor="end" fill="#7a6a45">${shr(v,r.tot)}</text>`; });
+  leg+=`<line x1="500" y1="442" x2="925" y2="442" stroke="#eadfc2"/><text x="500" y="468" font-size="17" font-weight="bold" fill="#2a1f0a">Total</text><text x="860" y="468" font-size="17" font-weight="bold" text-anchor="end" fill="#2a1f0a">${r.tot.toFixed(2)}</text><text x="925" y="468" font-size="17" text-anchor="end" fill="#7a6a45">100%</text>`;
+  return `<rect width="960" height="500" fill="#fff"/><g>${inner(coinSVG(r,S,lo,hi,meta))}</g>${leg}`;
+}
+function rasterize(svg,w,h,scale,cb){
+  const img=new Image();
+  img.onload=()=>{ const c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(h*scale); const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); cb(c); };
+  img.onerror=()=>toast("Could not draw the picture");
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function dl(name,href){ try{ const a=document.createElement("a"); a.download=name; a.href=href; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ toast("Download blocked by the browser"); } }
+function pdfFromCanvas(c,name){ // one-page PDF holding the page as a JPEG image
+  const bin=atob(c.toDataURL("image/jpeg",0.93).split(",")[1]); const img=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) img[i]=bin.charCodeAt(i);
+  const W=595.28, H=+(W*c.height/c.width).toFixed(2), enc=s=>new TextEncoder().encode(s), parts=[], offs=[]; let len=0;
+  const push=b=>{ parts.push(b); len+=b.length; }, obj=(n,s)=>{ offs[n]=len; push(enc(s)); };
+  push(enc("%PDF-1.4\n"));
+  obj(1,"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2,"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3,`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  offs[4]=len; push(enc(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`)); push(img); push(enc("\nendstream\nendobj\n"));
+  const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(5,`5 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+  const xr=len; let x="xref\n0 6\n0000000000 65535 f \n"; for(let i=1;i<=5;i++) x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  push(enc(x+`trailer\n<< /Size 6 /Root 1 0 R /Info << /Title (YACI report) /Producer (YACI) >> >>\nstartxref\n${xr}\n%%EOF\n`));
+  dl(name,URL.createObjectURL(new Blob(parts,{type:"application/pdf"})));
+}
+function answers(a){
+  const inst=INSTR.find(o=>o.id===a.inst);
+  return [["Q1 Main instrument",inst.l],["Q2 Batch layout",`n = ${a.n} real samples, q = ${a.q} extra runs`],["Q3 Calibrators and QCs fully prepared",a.prep==="yes"?"Yes":"No"],
+   ["Q4 Solvent and reagent volume per run",a.volX!==""&&num(a.volX)!=null?a.volX+" mL (exact)":BINS.vol[a.vol][0]],["Q5 Main solvent grade",GRADE[a.grade].l],["Q6 Highest-value reagent per run",HV[a.hv].l],
+   ["Q7 Consumables",a.cons.map(c=>CONS[c].l).join("; ")||"None"],["Q8 Lab-made material",LAB[a.lab].l],
+   ["Q9 Instrument time per run",a.timeX!==""&&num(a.timeX)!=null?a.timeX+" min (exact)":BINS.time[a.time][0]],["Q10 Auxiliary equipment",a.aux.map(x=>AUX[x].l).join("; ")||"None"],
+   ["Q10b Gas supply",GAS[a.gas||inst.gas].l],["Q11 Hands-on time per prepared sample",a.handsX!==""&&num(a.handsX)!=null?a.handsX+" min (exact)":BINS.hands[a.hands][0]],["Q12 Waste type",DISP[a.disp].l]];
+}
+function wrap(t,n){ const w=String(t).split(" "), L=[""]; w.forEach(x=>{ if((L[L.length-1]+" "+x).trim().length>n) L.push(x); else L[L.length-1]=(L[L.length-1]+" "+x).trim(); }); return L; }
+function mname(){ return document.getElementById("m-name").value.trim(); }
+document.getElementById("b-png").onclick=()=>{
+  if(!LAST){toast("Answer the questions first");return;}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="Georgia,'Times New Roman',serif">${figureInner(LAST.r,LAST.S,LAST.lo,LAST.hi,LAST.meta)}</svg>`;
+  rasterize(svg,960,500,3,c=>dl("YACI_pictogram.png",c.toDataURL("image/png")));
+};
+document.getElementById("b-pdf").onclick=()=>{
+  if(!LAST){toast("Answer the questions first");return;}
+  const name=mname()||"Unnamed method", date=new Date().toISOString().slice(0,10), [bl]=band(LAST.S);
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" font-family="Georgia,'Times New Roman',serif"><rect width="1240" height="1754" fill="#fff"/>`;
+  s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACI report</text><text x="70" y="122" font-size="23" fill="#4a3a18">${esc(cut(name,70))}</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">Yellow Analytical Cost Index</text>`;
+  s+=`<svg x="70" y="185" width="1100" height="573" viewBox="0 0 960 500">${figureInner(LAST.r,LAST.S,LAST.lo,LAST.hi,LAST.meta)}</svg>`;
+  s+=`<rect x="70" y="785" width="1100" height="78" rx="12" fill="#fff4d6"/>`;
+  s+=`<text x="95" y="818" font-size="21" fill="#2a1f0a"><tspan font-weight="bold">Score ${LAST.S.toFixed(1)}</tspan> (90% range ${LAST.lo.toFixed(0)}–${LAST.hi.toFixed(0)}) · ${bl} · ${fmt(LAST.r.tot)} USD per real sample (90% range ${fmt(LAST.clo)}–${fmt(LAST.chi)})</text>`;
+  if(CUSTOM()) s+=`<text x="1150" y="848" font-size="18" text-anchor="end" font-weight="bold" fill="#92400e">Custom prices · reference score ${LAST.refS.toFixed(1)}</text>`;
+  s+=`<text x="95" y="848" font-size="18" fill="#6b5a2a">Batch overhead k = ${LAST.r.k.toFixed(2)}, kp = ${LAST.r.kp.toFixed(2)} · main cost driver: ${LAST.driver}</text>`;
+  s+=`<text x="70" y="912" font-size="24" font-weight="bold" fill="#5a4000">Answers</text>`;
+  let y=950;
+  answers(A).forEach(([q,v],i)=>{ const lines=wrap(v,62).slice(0,5); if(i%2===0) s+=`<rect x="70" y="${y-24}" width="1100" height="${lines.length*26+12}" fill="#fffaf0"/>`;
+    s+=`<text x="85" y="${y}" font-size="18" font-weight="bold" fill="#4a3a18">${esc(q)}</text>`; lines.forEach((l,j)=>{ s+=`<text x="520" y="${y+j*26}" font-size="18" fill="#2a1f0a">${esc(l)}</text>`; }); y+=lines.length*26+14; });
+  s+=`<line x1="70" y1="1650" x2="1170" y2="1650" stroke="#eadfc2"/>`;
+  s+=`<text x="70" y="1684" font-size="16" fill="#7a6a45">S = (100/3) × (log10 500 − log10 C), limited to 0–100. ${PL()}; every reference price and its source is listed in the tool.</text>`;
+  s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">90% ranges from 2,000 seeded draws. Generated with YACI. Citation: to be added on publication.</text></svg>`;
+  rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACI_report.pdf"));
+};
+document.getElementById("b-csv").onclick=()=>{
+  if(!LAST){toast("Answer the questions first");return;}
+  const L=[["YACI – Yellow Analytical Cost Index",PL()],["Method",mname()||"Unnamed method"],["Question","Answer"],...answers(A),[],["Criterion","USD per real sample","Share %"]];
+  LAST.r.C.forEach((v,i)=>L.push([CRIT[i][0]+" "+CRIT[i][1],v.toFixed(4),(100*v/LAST.r.tot).toFixed(1)]));
+  L.push([],["Total cost per real sample (USD)",LAST.r.tot.toFixed(4)],["Score",LAST.S.toFixed(1)],...(CUSTOM()?[["Reference score (December 2026 prices)",LAST.refS.toFixed(1)],...Object.entries(PS.o).map(([k,v])=>["Custom price "+k,String(v)])]:[]),["Score 90% range",LAST.lo.toFixed(1)+"–"+LAST.hi.toFixed(1)],["Band",band(LAST.S)[0]],["k / kp",LAST.r.k.toFixed(3)+" / "+LAST.r.kp.toFixed(3)]);
+  csvDl(L,"YACI_result.csv");
+};
+function csvDl(L,name){ const csv="\ufeff"+L.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n"); dl(name,URL.createObjectURL(new Blob([csv],{type:"text/csv"}))); }
+
+/* ===================== COMPARE (up to 10 methods) ===================== */
+const MAXM=10;
+let CMP=(()=>{ try{ return JSON.parse(localStorage.getItem("yaci1_cmp"))||[]; }catch(e){ return []; } })();
+function saveCmp(){ try{ localStorage.setItem("yaci1_cmp",JSON.stringify(CMP)); }catch(e){} }
+function cmpCount(){ document.getElementById("cmp-count").textContent = CMP.length?`${CMP.length} of ${MAXM} methods in the comparison.`:""; }
+document.getElementById("b-add").onclick=()=>{
+  if(!LAST){toast("Answer the questions first");return;}
+  if(CMP.length>=MAXM){toast(`The comparison already holds ${MAXM} methods`);return;}
+  CMP.push({name:mname()||`Method ${CMP.length+1}`, a:JSON.parse(JSON.stringify(A))}); saveCmp(); cmpCount();
+  toast(`Added: ${CMP[CMP.length-1].name} (${CMP.length}/${MAXM})`);
+};
+function cmpData(){
+  return CMP.map(m=>{ const r=compute(m.a,central), S=score(r.tot), rp=mulberry(20261222), ra=mulberry(777), tots=[], Ss=[];
+    for(let i=0;i<2000;i++){ const t=compute(m.a,randomSampler(rp,ra)).tot; tots.push(t); Ss.push(score(t)); }
+    const im=r.C.indexOf(Math.max(...r.C));
+    return {name:m.name, inst:INSTR.find(o=>o.id===m.a.inst).l, r, S, lo:pct(Ss,0.05), hi:pct(Ss,0.95), tots, drv:`${CRIT[im][0]} ${CRIT[im][1]} (${(100*r.C[im]/r.tot).toFixed(0)}%)`}; });
+}
+function intervalSVG(D){ // D sorted; returns full svg, width 1000
+  const x0=290, x1=930, top=58, rh=44, H=top+D.length*rh+46, X=s=>x0+(x1-x0)*s/100;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ${H}" font-family="Georgia,'Times New Roman',serif"><rect width="1000" height="${H}" fill="#fff"/>`;
+  [[0,25,"#f6e3c2","Very high"],[25,50,"#fbedd0","High"],[50,75,"#fdf5dd","Moderate"],[75,100,"#fffaeb","Low"]].forEach(([a,b,c,l])=>{ s+=`<rect x="${X(a)}" y="${top-8}" width="${X(b)-X(a)}" height="${D.length*rh+8}" fill="${c}"/><text x="${(X(a)+X(b))/2}" y="${top-16}" text-anchor="middle" font-size="14" fill="#8a6a2a">${l} cost</text>`; });
+  [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${X(v)}" y1="${top-8}" x2="${X(v)}" y2="${top+D.length*rh}" stroke="#e2d3a8"/><text x="${X(v)}" y="${top+D.length*rh+22}" text-anchor="middle" font-size="14" fill="#7a6a45">${v}</text>`; });
+  s+=`<text x="${(x0+x1)/2}" y="${top+D.length*rh+42}" text-anchor="middle" font-size="15" fill="#5a4000">YACI score (dot) with 90% range (line)</text>`;
+  D.forEach((d,i)=>{ const y=top+i*rh+rh/2; s+=`<text x="20" y="${y+6}" font-size="17" fill="#2a1f0a"><tspan font-weight="bold">#${i+1}</tspan> ${esc(cut(d.name,26))}</text>`;
+    s+=`<line x1="${X(d.lo)}" y1="${y}" x2="${X(d.hi)}" y2="${y}" stroke="#8a5a00" stroke-width="3"/><line x1="${X(d.lo)}" y1="${y-7}" x2="${X(d.lo)}" y2="${y+7}" stroke="#8a5a00" stroke-width="2"/><line x1="${X(d.hi)}" y1="${y-7}" x2="${X(d.hi)}" y2="${y+7}" stroke="#8a5a00" stroke-width="2"/>`;
+    s+=`<circle cx="${X(d.S)}" cy="${y}" r="8" fill="#e8b923" stroke="#5a4000" stroke-width="2"/><text x="${Math.min(X(d.hi)+12,960)}" y="${y+5}" font-size="15" fill="#4a3a18">${d.S.toFixed(1)}</text>`; });
+  return s+`</svg>`;
+}
+function pairP(D){ return D.map(a=>D.map(b=>{ if(a===b) return null; let c=0; for(let i=0;i<a.tots.length;i++) if(a.tots[i]<b.tots[i]) c++; return c/a.tots.length; })); }
+let CD=null;
+function renderCompare(){
+  const out=document.getElementById("cmp-out");
+  let h=`<table class="data"><tr><th>#</th><th>Method name</th><th>Instrument</th><th></th></tr>`+
+    CMP.map((m,i)=>`<tr><td>${i+1}</td><td><input type="text" data-ci="${i}" value="${esc(m.name)}" style="width:100%;max-width:340px"></td><td>${INSTR.find(o=>o.id===m.a.inst).l}</td><td style="white-space:nowrap"><button class="btn ghost" data-open="${i}">Edit</button> <button class="btn ghost" data-del="${i}">Remove</button></td></tr>`).join("")+`</table>`;
+  if(CMP.length<2){ out.innerHTML=(CMP.length?h:"")+`<p class="note">Add at least two methods from the Assess tab: answer the questions, type a method name and press "Add to comparison". Up to ${MAXM} methods.</p>`; CD=null; return; }
+  const D=cmpData().map((d,i)=>Object.assign(d,{orig:i})).sort((a,b)=>a.r.tot-b.r.tot); CD=D; const P=pairP(D);
+  if(CUSTOM()) h=`<p style="background:#92400e;color:#fff;border-radius:8px;padding:8px 12px;font-weight:650">All methods below are costed with custom prices. Their scores are not comparable with scores based on the December 2026 reference prices.</p>`+h;
+  h+=`<div class="btns" style="margin:12px 0"><button class="btn" id="c-pdf">Download comparison PDF</button><button class="btn ghost" id="c-png">Download chart (PNG)</button><button class="btn ghost" id="c-csv">Export comparison CSV</button><button class="btn ghost" id="c-clear">Remove all</button></div>`;
+  h+=`<h3 style="font-family:var(--serif);color:var(--deep);margin:14px 0 6px">Ranking, cheapest first</h3><table class="data"><tr><th>Rank</th><th>Method</th><th>USD per real sample</th><th>Score</th><th>90% range</th><th>Band</th><th>Main cost driver</th></tr>`+
+    D.map((d,i)=>`<tr><td>#${i+1}</td><td>${esc(d.name)}<br><span class="note">${d.inst}</span></td><td class="r">${fmt(d.r.tot)}</td><td class="r"><b>${d.S.toFixed(1)}</b></td><td class="r">${d.lo.toFixed(0)}–${d.hi.toFixed(0)}</td><td>${band(d.S)[0]}</td><td>${d.drv}</td></tr>`).join("")+`</table>`;
+  h+=`<div style="margin-top:14px">${intervalSVG(D)}</div>`;
+  h+=`<h3 style="font-family:var(--serif);color:var(--deep);margin:14px 0 6px">Which method is cheaper?</h3><p class="note">Each cell: share of 2,000 paired draws (same prices for every method) in which the row method costs less than the column method. Gold: cheaper in at least 95% of draws.</p><div style="overflow-x:auto"><table class="data"><tr><th></th>${D.map((d,i)=>`<th>#${i+1}</th>`).join("")}</tr>`+
+    D.map((d,i)=>`<tr><th>#${i+1} ${esc(cut(d.name,22))}</th>${P[i].map(p=>p==null?`<td class="r">–</td>`:`<td class="r" style="background:${p>=0.95?"#fde68a":p<=0.05?"#f5efe0":"#fff"}">${(100*p).toFixed(0)}%</td>`).join("")}</tr>`).join("")+`</table></div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px">`+D.map((d,i)=>`<div class="card" style="margin:0;padding:10px">${coinSVG(d.r,d.S,d.lo,d.hi,"#"+(i+1)+" "+esc(cut(d.name,30)))}</div>`).join("")+`</div>`;
+  out.innerHTML=h;
+}
+document.getElementById("cmp-out").addEventListener("change",e=>{ const i=e.target.dataset.ci; if(i==null) return; CMP[+i].name=e.target.value.trim()||`Method ${+i+1}`; saveCmp(); renderCompare(); });
+document.getElementById("cmp-out").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.open!=null){ const m=CMP[+t.dataset.open]; A=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(JSON.stringify(m.a))); save(); document.getElementById("m-name").value=m.name; renderForm(); doUpdate();
+    document.querySelector('nav.tabs button[data-v="assess"]').click(); toast("Loaded "+m.name+": change the answers, then add it again"); return; }
+  if(t.dataset.del!=null){ CMP.splice(+t.dataset.del,1); saveCmp(); cmpCount(); renderCompare(); return; }
+  if(t.id==="c-clear"){ if(!confirm("Remove all methods from the comparison?")) return; CMP=[]; saveCmp(); cmpCount(); renderCompare(); return; }
+  if(!CD) return;
+  if(t.id==="c-csv"){ const L=[["YACI comparison",PL()],["Rank","Method","Instrument",...CRIT.map(c=>c[0]+" "+c[1]+" (USD)"),"Total USD per real sample","Score","Score 5th pct","Score 95th pct","Band","Main cost driver"]];
+    CD.forEach((d,i)=>L.push([i+1,d.name,d.inst,...d.r.C.map(v=>v.toFixed(4)),d.r.tot.toFixed(4),d.S.toFixed(1),d.lo.toFixed(1),d.hi.toFixed(1),band(d.S)[0],d.drv])); csvDl(L,"YACI_comparison.csv"); }
+  if(t.id==="c-png"){ const svg=intervalSVG(CD), H=+svg.match(/viewBox="0 0 1000 (\d+)"/)[1]; rasterize(svg,1000,H,3,c=>dl("YACI_comparison_chart.png",c.toDataURL("image/png"))); }
+  if(t.id==="c-pdf"){ const D=CD, P=pairP(D), date=new Date().toISOString().slice(0,10);
+    const chart=intervalSVG(D), CH=+chart.match(/viewBox="0 0 1000 (\d+)"/)[1], ch=Math.round(CH*1.1);
+    let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1754" font-family="Georgia,'Times New Roman',serif"><rect width="1240" height="1754" fill="#fff"/>`;
+    s+=`<rect width="1240" height="150" fill="#f7d774"/><rect y="150" width="1240" height="6" fill="#e8b923"/><text x="70" y="84" font-size="46" font-weight="bold" fill="#5a4000">YACI comparison</text><text x="70" y="122" font-size="23" fill="#4a3a18">${D.length} methods, ranked from cheapest to most expensive per real sample</text><text x="1170" y="84" font-size="20" text-anchor="end" fill="#4a3a18">${date}</text><text x="1170" y="114" font-size="18" text-anchor="end" fill="#4a3a18">${PLs()}</text>`;
+    s+=`<svg x="70" y="180" width="1100" height="${ch}" viewBox="0 0 1000 ${CH}">${inner(chart)}</svg>`;
+    let y=180+ch+40; s+=`<text x="70" y="${y}" font-size="24" font-weight="bold" fill="#5a4000">Ranking</text>`; y+=34;
+    const cols=[70,140,500,660,760,880,1170];
+    s+=`<rect x="70" y="${y-24}" width="1100" height="34" fill="#fff4d6"/>`+["Rank","Method","USD/sample","Score","90% range","Band"].map((t,i)=>`<text x="${cols[i]+8}" y="${y}" font-size="17" font-weight="bold" fill="#5a4000">${t}</text>`).join(""); y+=36;
+    D.forEach((d,i)=>{ s+=`<text x="78" y="${y}" font-size="17" fill="#2a1f0a">#${i+1}</text><text x="148" y="${y}" font-size="17" fill="#2a1f0a">${esc(cut(d.name,34))}</text><text x="508" y="${y}" font-size="17" fill="#2a1f0a">${fmt(d.r.tot)}</text><text x="668" y="${y}" font-size="17" font-weight="bold" fill="#2a1f0a">${d.S.toFixed(1)}</text><text x="768" y="${y}" font-size="17" fill="#2a1f0a">${d.lo.toFixed(0)}–${d.hi.toFixed(0)}</text><text x="888" y="${y}" font-size="17" fill="#2a1f0a">${band(d.S)[0]}</text><line x1="70" y1="${y+10}" x2="1170" y2="${y+10}" stroke="#f0e6cc"/>`; y+=32; });
+    y+=30; s+=`<text x="70" y="${y}" font-size="24" font-weight="bold" fill="#5a4000">Which method is cheaper?</text>`; y+=26;
+    s+=`<text x="70" y="${y}" font-size="15" fill="#7a6a45">Share of 2,000 paired draws in which the row method costs less than the column method; gold = at least 95%.</text>`; y+=34;
+    const cw=Math.min(90,(1100-200)/D.length);
+    D.forEach((d,j)=>{ s+=`<text x="${270+j*cw+cw/2}" y="${y}" font-size="16" font-weight="bold" text-anchor="middle" fill="#5a4000">#${j+1}</text>`; }); y+=12;
+    D.forEach((d,i)=>{ s+=`<text x="78" y="${y+22}" font-size="16" fill="#2a1f0a">#${i+1} ${esc(cut(d.name,18))}</text>`;
+      P[i].forEach((p,j)=>{ const x=270+j*cw; s+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="30" fill="${p==null?"#fff":p>=0.95?"#fde68a":p<=0.05?"#f5efe0":"#fffaf0"}"/><text x="${x+cw/2}" y="${y+22}" font-size="15" text-anchor="middle" fill="#2a1f0a">${p==null?"–":(100*p).toFixed(0)+"%"}</text>`; }); y+=34; });
+    s+=`<text x="70" y="1712" font-size="16" fill="#7a6a45">S = (100/3) × (log10 500 − log10 C). Generated with YACI. Citation: to be added on publication.</text></svg>`;
+    rasterize(s,1240,1754,2,c=>pdfFromCanvas(c,"YACI_comparison.pdf")); }
+});
+cmpCount();
+
+/* ===================== PRICE TABLE ===================== */
+function srcLinks(list){ return list.map(k=>SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:SRC[k][0]).join("<br>"); }
+function rng(p,d=0){ return p.map(x=>x.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d})).join(" – "); }
+function renderPrices(){
+  const ed=CUSTOM();
+  const inp=(k,d=2)=>ed?`<td class="r"><input type="number" step="any" min="0" data-pk="${k}" value="${+PV(k).toFixed(d)}" style="width:96px"></td>`:"";
+  const yh=ed?["Your value"]:[];
+  const T=(title,head,rows)=>`<h3 style="font-family:var(--serif);color:var(--deep);margin:18px 0 6px">${title}</h3><table class="data"><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table>`;
+  let h=`<div class="card" style="background:var(--soft);border-color:#e8d18a;margin:4px 0 14px"><b>Which prices should the tool use?</b>
+   <div class="opts" style="margin-top:8px"><button class="opt${ed?"":" on"}" data-ps="ref">Reference prices, December 2026 (official, comparable between papers)</button><button class="opt${ed?" on":""}" data-ps="custom">My own prices</button></div>
+   <p class="note" style="margin:8px 0 0">${ed?`Type your own central values in the "Your value" column (USD). Every result is then labelled "Custom prices" and shown beside the reference score. Low and high values move in proportion. <button class="btn ghost" id="ps-reset" style="padding:4px 10px">Reset to December 2026 prices</button>`:`Scores published in papers should use the reference prices, so that any method can be compared with any other. Choose "My own prices" to cost a method with your lab's prices.`}</p></div>`;
+  h+=T("Main instrument (C5, C7, C8)",["Class","Reference price (USD)",...yh,"Power (kW, estimated)","Default gas","Source"],INSTR.map(o=>`<tr><td>${o.l}</td><td class="r">${rng(o.p)}</td>${inp("I."+o.id,0)}<td class="r">${o.kw}</td><td>${GAS[o.gas].l}</td><td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Instrument conventions",["Parameter","Reference value",...yh,"Source"],[
+   `<tr><td>Lifetime L</td><td class="r">10 years</td>${ed?"<td></td>":""}<td>${srcLinks(["life10"])}</td></tr>`,
+   `<tr><td>Usable hours per year H</td><td class="r">1,500 h</td>${ed?"<td></td>":""}<td>Convention (about 6 h per working day)</td></tr>`,
+   `<tr><td>Annual service share s (fraction of price)</td><td class="r">0.05 – 0.08 – 0.12</td>${inp("svc",3)}<td>Convention</td></tr>`]);
+  h+=T("Gases (C8), USD per instrument hour",["Supply","Reference cost",...yh,"Source"],Object.entries(GAS).filter(([k,o])=>o.src.length).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,1)}</td>${inp("G."+k)}<td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Solvents (C1), USD per litre",["Grade","Reference price",...yh,"Source"],Object.entries(GRADE).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p)}</td>${inp("R."+k)}<td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Highest-value reagent (C2), USD per run",["Choice","Reference cost",...yh,"Source"],Object.entries(HV).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("H."+k)}<td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Consumables (C3)",["Item","Reference price per item (USD)",...(ed?["Your price","Your uses"]:[]),"Charged per","Source"],Object.entries(CONS).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}${o.uses?`<br>÷ ${rng(o.uses)} injections`:""}</td>${inp("K."+k)}${ed?(o.uses?inp("U."+k,0):"<td></td>"):""}<td>${o.per==="run"?"run (× k)":"prepared sample (× kp)"}</td><td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Lab-made material (C4), USD per prepared sample",["Choice","Reference cost",...yh,"Source"],Object.entries(LAB).filter(([k,o])=>o.src.length).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("M."+k)}<td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Auxiliary equipment (C6, C7)",["Item","Reference price (USD)",...(ed?["Your price"]:[]),"Power (kW, estimated)","Minutes per prepared sample",...(ed?["Your minutes"]:[]),"Source"],Object.entries(AUX).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p)}</td>${inp("X."+k,0)}<td class="r">${o.kw}</td><td class="r">${rng(o.m,1)}</td>${inp("T."+k,1)}<td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Waste disposal (C10), USD per litre",["Type","Reference price",...yh,"Source"],Object.entries(DISP).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("D."+k)}<td>${srcLinks(o.src)}</td></tr>`));
+  const ii=(k,v)=>ed?`<td class="r"><input type="number" step="any" min="0" data-pk="${k}" value="${v}" style="width:96px"></td>`:"";
+  h+=T("Wage and electricity",["Parameter","Reference value",...yh,"Source"],[
+   `<tr><td>Analyst wage (USD per hour)</td><td class="r">27.78</td>${ii("wage",WAGE())}<td>${srcLinks(["bls"])}</td></tr>`,
+   `<tr><td>Electricity (USD per kWh)</td><td class="r">0.172</td>${ii("elec",ELEC())}<td>${srcLinks(["gpp"])}</td></tr>`]);
+  h+=`<p class="note" style="margin-top:12px">Reference prices were read from the linked pages in December 2026. They stay fixed so that scores from different years remain comparable (a base-year price list); the price basis is printed with every result.</p>`;
+  document.getElementById("price-tables").innerHTML=h;
+}
+
+/* ===================== EXAMPLES ===================== */
+const EX = {
+ hplc:{inst:"hplc",n:20,q:9,prep:"yes",vol:3,volX:"",grade:"hplc",hv:"std",cons:["col","vial","filt"],lab:"none",time:3,timeX:"",aux:["cen","vor"],gas:null,hands:2,handsX:"",disp:"org"},
+ lcms:{inst:"lcms",n:40,q:12,prep:"yes",vol:2,volX:"",grade:"ms",hv:"is",cons:["col","vial","spe","tips"],lab:"none",time:2,timeX:"",aux:["cen","vor","eva"],gas:null,hands:2,handsX:"",disp:"org"},
+ micro:{inst:"uv",n:20,q:8,prep:"yes",vol:1,volX:"",grade:"low",hv:"der",cons:["tips"],lab:"simple",time:0,timeX:"",aux:["cen","vor"],gas:null,hands:2,handsX:"",disp:"org"},
+ paper:{inst:"port",n:20,q:6,prep:"no",vol:0,volX:"",grade:"aq",hv:"der",cons:["chip","tips"],lab:"few",time:0,timeX:"",aux:[],gas:null,hands:1,handsX:"",disp:"aq"}
+};
+document.getElementById("example").onchange=e=>{
+  const v=e.target.value; if(!v) return;
+  A = v==="reset" ? JSON.parse(JSON.stringify(DEF)) : Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(JSON.stringify(EX[v])));
+  save(); renderForm(); update(); e.target.value=""; toast(v==="reset"?"Answers cleared":"Example loaded");
+};
+
+/* ===================== TABS ===================== */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  if(b.dataset.v==="compare") renderCompare();
+  window.scrollTo({top:document.querySelector("nav.tabs").offsetTop,behavior:"smooth"});
+});
+
+const PT=document.getElementById("price-tables");
+PT.addEventListener("click",e=>{ const b=e.target.closest("[data-ps]"); if(b){ PS.mode=b.dataset.ps; savePS(); renderPrices(); doUpdate(); toast(CUSTOM()?"Custom prices in use":"Reference prices in use"); return; }
+  if(e.target.id==="ps-reset"){ PS.o={}; savePS(); renderPrices(); doUpdate(); toast("December 2026 prices restored"); } });
+PT.addEventListener("input",e=>{ const k=e.target.dataset.pk; if(!k) return; const v=parseFloat(e.target.value); if(isFinite(v)&&v>=0) PS.o[k]=v; else delete PS.o[k]; savePS(); update(); });
+renderForm(); renderPrices(); doUpdate();
+window.YACI={compute,score,central,mc,EX,INSTR}; // for verification
+</script>
+</body>
+</html>
