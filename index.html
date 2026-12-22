@@ -483,30 +483,48 @@ F.addEventListener("input",e=>{
 
 /* ===================== RESULT ===================== */
 function shade(share,maxShare){ const a=[255,245,196], b=[176,106,0]; const t=maxShare>0?Math.min(1,share/maxShare):0; return "#"+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,"0")).join(""); }
+const KC=0.8; // coin scale, leaves room for outer labels
+function outerLabels(LB,cx,cy,Rs,Ro){ // labels for thin slices (1% or more), with leader lines, no overlaps
+  const GAP=19, TOP=40, BOT=440; let out="";
+  [1,-1].forEach(side=>{
+    const L=LB.filter(o=>(Math.cos(o.am)>=0?1:-1)===side).map(o=>Object.assign({},o,{y:cy+(Ro+14)*Math.sin(o.am)+5})).sort((a,b)=>a.y-b.y);
+    for(let k=0;k<L.length;k++){ L[k].y=Math.max(L[k].y,TOP+k*GAP); if(k) L[k].y=Math.max(L[k].y,L[k-1].y+GAP); }
+    for(let k=L.length-1;k>=0;k--){ const lim=BOT-(L.length-1-k)*GAP; if(L[k].y>lim) L[k].y=lim; if(k<L.length-1&&L[k].y>L[k+1].y-GAP) L[k].y=L[k+1].y-GAP; }
+    L.forEach(o=>{ const ax=cx+Rs*Math.cos(o.am), ay=cy+Rs*Math.sin(o.am);
+      const ex=cx+(Ro+10)*Math.cos(o.am), ty=o.y, tx=(side>0?Math.max(ex,cx+12):Math.min(ex,cx-12))+side*14;
+      out+=`<polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${ex.toFixed(1)},${(ty-5).toFixed(1)} ${(tx-side*4).toFixed(1)},${(ty-5).toFixed(1)}" fill="none" stroke="#8a6a20" stroke-width="1.2"/>`;
+      out+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${side>0?"start":"end"}" font-size="15" fill="#3a2a00"><tspan font-weight="bold">${CRIT[o.i][0]}</tspan> ${o.p}%</text>`; });
+  });
+  return out;
+}
 function coinSVG(r, S, lo, hi, meta){
   const cx=230, cy=230, R=190, ri=118;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 500" font-family="Georgia,'Times New Roman',serif">`;
   s+=`<rect width="460" height="500" fill="#ffffff"/>`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${R+16}" fill="#e8b923"/><circle cx="${cx}" cy="${cy}" r="${R+6}" fill="#fff8dc"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${(R+16)*KC}" fill="#e8b923"/><circle cx="${cx}" cy="${cy}" r="${(R+6)*KC}" fill="#fff8dc"/>`;
   if(r){
-    const tot=r.tot, mx=Math.max(...r.C)/tot; let ang=-90;
+    const tot=r.tot, mx=Math.max(...r.C)/tot; let ang=-90; const LB=[];
+    s+=`<g transform="translate(${cx} ${cy}) scale(${KC}) translate(${-cx} ${-cy})">`;
     r.C.forEach((v,i)=>{ if(v<=0) return; const sw=360*v/tot; const a0=ang*Math.PI/180, a1=(ang+sw)*Math.PI/180, lg=sw>180?1:0;
       const P=(rad,a)=>[cx+rad*Math.cos(a), cy+rad*Math.sin(a)];
       const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(ri,a1),[x3,y3]=P(ri,a0);
       if(sw>=359.9){ s+=`<circle cx="${cx}" cy="${cy}" r="${(R+ri)/2}" fill="none" stroke="${shade(1,1)}" stroke-width="${R-ri}"/>`; }
       else s+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${ri},${ri} 0 ${lg} 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z" fill="${shade(v/tot,mx)}" stroke="#fff" stroke-width="2.5"/>`;
       if(sw>=14){ const am=(ang+sw/2)*Math.PI/180, [lx,ly]=P((R+ri)/2,am); s+=`<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="bold" fill="${v/tot>=0.9*mx?"#fff":"#3a2a00"}">${CRIT[i][0]}</text>`; }
+      else if(v/tot>=0.005) LB.push({i,am:(ang+sw/2)*Math.PI/180,p:Math.round(100*v/tot)});
       ang+=sw; });
     const [bl,bg]=band(S);
     s+=`<circle cx="${cx}" cy="${cy}" r="${ri-6}" fill="#fffdf2" stroke="#e8b923" stroke-width="3"/>`;
     s+=`<text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="68" font-weight="bold" fill="#5a4000">${Math.round(S)}</text>`;
     s+=`<text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="19" fill="#3a2a00">${fmt(r.tot)} USD / sample</text>`;
     if(lo!=null) s+=`<text x="${cx}" y="${cy+45}" text-anchor="middle" font-size="15" fill="#6b5a2a">90% range ${Math.round(lo)}–${Math.round(hi)}</text>`;
-    s+=`<text x="${cx}" y="${cy+68}" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a00">${bl}</text>`;
+    s+=`<text x="${cx}" y="${cy+68}" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a00">${bl}</text></g>`;
+    s+=outerLabels(LB,cx,cy,R*KC,(R+16)*KC);
   } else {
+    s+=`<g transform="translate(${cx} ${cy}) scale(${KC}) translate(${-cx} ${-cy})">`;
     s+=`<circle cx="${cx}" cy="${cy}" r="${(R+ri)/2}" fill="none" stroke="#f3ead2" stroke-width="${R-ri}"/>`;
     s+=`<circle cx="${cx}" cy="${cy}" r="${ri-6}" fill="#fffdf2" stroke="#e8b923" stroke-width="3"/>`;
-    s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="20" fill="#7a6a45">Answer the</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="20" fill="#7a6a45">questions</text>`;
+    s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="20" fill="#7a6a45">Answer the</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="20" fill="#7a6a45">questions</text></g>`;
   }
   s+=`<text x="${cx}" y="462" text-anchor="middle" font-size="20" font-weight="bold" fill="#5a4000">YACI · Yellow Analytical Cost Index</text>`;
   s+=`<text x="${cx}" y="486" text-anchor="middle" font-size="13" fill="#7a6a45">${meta}</text></svg>`;
