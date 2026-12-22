@@ -227,21 +227,24 @@ footer .wrap{padding-top:14px;padding-bottom:18px}
 /* ===================== REFERENCE PRICES (DECEMBER 2026) ===================== */
 const CONST = { L:10, H:1500, wage:29.03, elec:0.172, svc:[0.05,0.08,0.12], Cmin:0.5, Cmax:500 };
 const SRC = {
-  zoroAce:["Zoro, acetone ACS 4 L, pack of 4 (68.00 USD per bottle)","https://www.zoro.com/honeywell-burdick-jackson-acetone-ch32co-5808-4l-pk4-lp010-4p/i/G305999532/"],
-  calpacAce:["CalPac Lab, Sigma-Aldrich acetone ACS 4 L (134.34 USD)","https://www.calpaclab.com/acetone-acs-grade-reagent-99-5-percent-4-liter-millipore-sigma/mil-179124-4l"],
-  zoroEtOH:["Zoro, ethanol 200 proof ACS 4 L (393.99 USD incl. excise tax)","https://zoro.com/spectrum-ethyl-alch-abslt-200-prf-rgnt-acs-4l-gls-e1028-4ltgl/i/G8093430"],
-  zoroACN:["Zoro, acetonitrile ACS/HPLC 4 L (395.99 USD)","https://www.zoro.com/honeywell-burdick-jackson-acetonitrile-75-05-8-cas-number-ah015-4-s/i/G204399358"],
+  sigIS3:["Sigma-Aldrich, Cerilliant ritalinic acid-d10, 100 µg/mL, 1 mL (295 USD)","https://www.sigmaaldrich.com/product/cerillian/r014"],
+  marshallVor:["Marshall Scientific, vortex mixers (single-tube 180–675; heavy duty 991–1,116 USD)","https://new.marshallscientific.com/category-s/56484.htm"],
+  geneseeVor:["Genesee Scientific, Labnet VX-200 vortex mixer (590.35 USD list)","https://www.geneseesci.com/product/33-150-vx-200-vortex-mixer-variable-speed-1-vortex-unit"],
+  labxUS:["LabX, new ultrasonic cleaners 500–10,000 USD","https://www.labx.com/categories/ultrasonic-cleaners"],
+  zoroBlock:["Zoro, Ohaus digital dry block heater (659.99 USD)","https://www.zoro.com/ohaus-1-block-dry-block-heater-digital-hb1al-oh-30392045/i/G105299481"],
+  organoNE:["Organomation, refurbished 24-position N-EVAP nitrogen evaporator (4,950 USD)","https://organomation.com/refurbished-laboratory-evaporators/refurbished-24-position-n-evap-nitrogen-evaporator-11250-2834-2835"],
+  zoroAce:["Zoro, acetone ACS 4 L, pack of 4 (74.75 USD per bottle)","https://www.zoro.com/honeywell-burdick-jackson-acetone-ch32co-5808-4l-pk4-lp010-4p/i/G305999532/"],
+  calpacAce:["CP Lab Safety, Sigma-Aldrich acetone ACS 4 L (151.74 USD)","https://www.cplabsafety.com/acetone-acs-grade-reagent-99-5-percent-4-liter-millipore-sigma/mil-179124-4l"],
+  zoroEtOH:["Zoro, ethanol 200 proof ACS 4 L (390.99 USD incl. excise tax)","https://zoro.com/spectrum-ethyl-alch-abslt-200-prf-rgnt-acs-4l-gls-e1028-4ltgl/i/G8093430"],
+  zoroACN:["Zoro, acetonitrile ACS/HPLC 4 L (415.99 USD)","https://www.zoro.com/honeywell-burdick-jackson-acetonitrile-75-05-8-cas-number-ah015-4-s/i/G204399358"],
   zoroACNlab:["Zoro, acetonitrile HPLC 4 L (556.99 USD)","https://www.zoro.com/labchem-chemical-acetonitrile-hplc-graduated-4l-lc104604/i/G203615596/"],
-  zoroACNms:["Zoro, acetonitrile LC-MS grade 2.5 L (242.25 USD per bottle)","https://www.zoro.com/honeywell-burdick-jackson-acetonitrile-ch3cn-4100-25l-pk4-lc015-25/i/G703561140"],
-  wardMS:["Ward's Science, VION acetonitrile LC/MS grade 4 × 4 L (670.80 USD)","https://www.wardsci.com/us/en/product/BP0000851031/vion-acetonitrilelcms-grade"],
+  zoroACNms:["Zoro, acetonitrile LC-MS grade 2.5 L (254.50 USD per bottle)","https://www.zoro.com/honeywell-burdick-jackson-acetonitrile-ch3cn-4100-25l-pk4-lc015-25/i/G703561140"],
   sigIS1:["Sigma-Aldrich, Cerilliant chlorphenamine-d6, 100 µg/mL, 1 mL (96.60 USD)","https://www.sigmaaldrich.com/product/cerillian/c086"],
-  sigIS2:["Sigma-Aldrich, Cerilliant medetomidine-13C,d3, 100 µg/mL, 1 mL (326 USD)","https://www.sigmaaldrich.com/product/cerillian/m252"],
   labxCen:["LabX, new benchtop centrifuges 2,000–15,000 USD","https://www.labx.com/categories/centrifuge-benchtop"],
   labxRot:["LabX, new BUCHI rotary evaporators 9,000–13,000 USD","https://www.labx.com/product/buchi-rotary-evaporator"],
-  teqRot:["TEquipment, rotary evaporators (Yamato 1,435 USD; Scilogex 3,060 USD)","https://www.tequipment.net/life-sciences-equipment/Rotary-Evaporators/"],
   labxMW:["LabX, new microwave digesters 15,000–100,000 USD","https://www.labx.com/microwave-digesters"],
-  labmateMW:["Labmate, automated microwave digestion systems (13,125–21,000 USD)","https://www.labmate.com/automated-microwave-digestion-system"],
-  labxFD:["LabX, best freeze dryers 2026 (Yamato 6,000–7,500; Labconco 9,500–25,000 USD)","https://www.labx.com/resources/the-best-freeze-dryers-of-2026/5726"],
+  labmateMW:["Labmate, automated microwave digestion systems (11,525–43,025 USD)","https://www.labmate.com/automated-microwave-digestion-system"],
+  labxFD:["LabX, best freeze dryers 2026 (Yamato 6,890; Labconco 11,430–24,310 USD)","https://www.labx.com/resources/the-best-freeze-dryers-of-2026/5726"],
   gemHPTLC:["GeM India, 12 semi-automatic HPTLC listings (about 19–92 lakh INR, middle listings about 60 lakh)","https://mkp.gem.gov.in/measuring-and-observing-and-testing-instruments-chromatographic-measuring-instruments-and-accessories-high-performance-thin-layer-chromatography-hptlc-"],
   tiHPTLC:["TradeIndia, HPTLC system (38–60 lakh INR)","https://www.tradeindia.com/products/high-performance-thin-layer-chromatography-hptlc-c4881314.html"],
   camagSys:["CAMAG, complete HPTLC systems (configurations)","https://www.camag.com/complete-hptlc-systems"],
@@ -312,14 +315,14 @@ const GAS = {
 };
 const GRADE = {
  aq:{l:"Water or aqueous buffer", p:[1,3,10], src:["est"]},
- low:{l:"Ethanol, acetone or other reagent-grade solvent", p:[17,60,98], src:["zoroAce","calpacAce","zoroEtOH"]},
+ low:{l:"Ethanol, acetone or other reagent-grade solvent", p:[18.7,60,98], src:["zoroAce","calpacAce","zoroEtOH"]},
  hplc:{l:"HPLC-grade methanol or acetonitrile", p:[34,80,139], src:["zoroMeOH","tfACN","zoroACN","zoroACNlab"]},
- ms:{l:"LC-MS grade or specialty (chlorinated, deuterated, ionic liquid)", p:[42,100,300], src:["fisherMS","wardMS","zoroACNms","est"]}
+ ms:{l:"LC-MS grade or specialty (chlorinated, deuterated, ionic liquid)", p:[45,100,300], src:["fisherMS","zoroACNms","est"]}
 };
 const HV = {
  std:{l:"Unlabelled reference standard only", p:[0.01,0.05,0.3], src:["est"]},
  der:{l:"Derivatising reagent, enzyme or probe", p:[0.1,0.5,2], src:["est"]},
- is:{l:"Isotope-labelled internal standard", p:[0.02,0.3,3], src:["sigIS1","sigIS2","est"]},
+ is:{l:"Isotope-labelled internal standard", p:[0.02,0.3,3], src:["sigIS1","sigIS3","est"]},
  kit:{l:"Antibody, aptamer or commercial kit", p:[0.5,1.5,15], src:["est"]}
 };
 const CONS = {
@@ -340,12 +343,12 @@ const LAB = {
 };
 const AUX = {
  cen:{l:"Centrifuge", p:[1250,5000,15000], kw:0.4, m:[0.4,1,2.5], src:["unicef","labxCen"]},
- vor:{l:"Vortex or shaker", p:[200,400,800], kw:0.05, m:[0.5,1,2], src:["est"]},
- ult:{l:"Ultrasonic bath", p:[300,1000,2500], kw:0.2, m:[0.3,1,3], src:["est"]},
- eva:{l:"N₂ or rotary evaporator", p:[1435,5000,13000], kw:0.8, m:[0.5,2,5], src:["labxRot","teqRot"]},
- hea:{l:"Heating block, water bath or oven", p:[300,1500,4000], kw:0.5, m:[0.5,2,5], src:["est"]},
- mic:{l:"Microwave digester", p:[13000,25000,100000], kw:1.5, m:[2,5,10], src:["labxMW","labmateMW"]},
- fre:{l:"Freeze-dryer", p:[6000,15000,25000], kw:1.0, m:[3,10,30], src:["labxFD"]}
+ vor:{l:"Vortex or shaker", p:[180,400,1116], kw:0.05, m:[0.5,1,2], src:["marshallVor","geneseeVor"]},
+ ult:{l:"Ultrasonic bath", p:[500,1000,10000], kw:0.2, m:[0.3,1,3], src:["labxUS"]},
+ eva:{l:"N₂ or rotary evaporator", p:[2000,5000,13000], kw:0.8, m:[0.5,2,5], src:["organoNE","labxRot","est"]},
+ hea:{l:"Heating block, water bath or oven", p:[300,660,4000], kw:0.5, m:[0.5,2,5], src:["zoroBlock","est"]},
+ mic:{l:"Microwave digester", p:[11525,25000,100000], kw:1.5, m:[2,5,10], src:["labxMW","labmateMW"]},
+ fre:{l:"Freeze-dryer", p:[6890,15000,24310], kw:1.0, m:[3,10,30], src:["labxFD"]}
 };
 const DISP = {
  aq:{l:"Aqueous, non-hazardous", p:[0,0.1,0.5], src:["est"]},
