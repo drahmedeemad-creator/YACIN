@@ -227,6 +227,13 @@ footer .wrap{padding-top:14px;padding-bottom:18px}
 /* ===================== REFERENCE PRICES (DECEMBER 2026) ===================== */
 const CONST = { L:10, H:1500, wage:27.78, elec:0.172, svc:[0.05,0.08,0.12], Cmin:0.5, Cmax:500 };
 const SRC = {
+  gemHPTLC:["GeM India, semi-automatic HPTLC system listing (19.4–22.8 lakh INR)","https://mkp.gem.gov.in/measuring-and-observing-and-testing-instruments-chromatographic-measuring-instruments-and-accessories-high-performance-thin-layer-chromatography-hptlc-"],
+  tiHPTLC:["TradeIndia, HPTLC system price range (38–48 lakh INR)","https://www.tradeindia.com/products/high-performance-thin-layer-chromatography-hptlc-c4881314.html"],
+  camagSys:["CAMAG, complete HPTLC systems (configurations)","https://www.camag.com/complete-hptlc-systems"],
+  sigHPTLCglp:["Sigma-Aldrich, HPTLC silica gel 60 F254 GLP plates 20 × 10 cm, 25 plates (482 USD)","https://sigmaaldrich.com/US/fr/product/mm/105613"],
+  sigHPTLC:["Sigma-Aldrich, HPTLC silica gel 60 F254s plates 20 × 10 cm, 25 plates (593 USD)","https://www.sigmaaldrich.com/product/mm/115696"],
+  sigHPTLClc:["Sigma-Aldrich, LiChrospher HPTLC plates 20 × 10 cm, 25 plates (1,290 USD)","https://www.sigmaaldrich.com/product/mm/105646"],
+  fisHPTLC:["Fisher Scientific, HPTLC plates 20 × 10 cm (up to 36 samples per plate)","https://www.fishersci.com/shop/products/precoated-hptlc-glass-plates/M1156960001"],
   labxHPLC:["LabX, HPLC systems price range (2026)","https://www.labx.com/hplc-systems"],
   labxHPLCg:["LabX, HPLC equipment buyer's guide","https://www.labx.com/resources/the-best-hplc-equipment-a-buyers-guide-to-price-and-features/4948"],
   labxGC:["LabX, best GC systems 2026","https://www.labx.com/resources/the-best-gas-chromatography-gc-systems-of-2026-a-buyers-review-of-price-and-features/4814"],
@@ -285,6 +292,7 @@ const INSTR = [
  {id:"ir", l:"FTIR, NIR or Raman", p:[15000,35000,75000], kw:0.2, gas:"none", src:["labxFTIR","hcftir"]},
  {id:"ec", l:"Electrochemical workstation", p:[2000,10000,30000], kw:0.05, gas:"none", src:["ossilaP","nanosci"]},
  {id:"hplc", l:"HPLC or UHPLC (UV, DAD or FLD)", p:[20000,50000,110000], kw:1.0, gas:"none", src:["labxHPLCg","labxHPLC"]},
+ {id:"hptlc", l:"HPTLC or TLC with densitometer", p:[22000,50000,120000], kw:0.4, gas:"cyl", src:["gemHPTLC","tiHPTLC","camagSys","est"]},
  {id:"gc", l:"GC-FID or ECD", p:[25000,45000,75000], kw:1.5, gas:"cyl", src:["labxGC"]},
  {id:"ce", l:"CE", p:[40000,60000,100000], kw:0.5, gas:"none", src:["labxCE"]},
  {id:"gcms", l:"GC-MS", p:[50000,100000,200000], kw:2.0, gas:"cyl", src:["srcGCMS"]},
@@ -317,7 +325,8 @@ const CONS = {
  spe:{l:"SPE cartridge or d-SPE kit", p:[3,4.5,6], per:"prep", src:["agSPE","tfSPE"]},
  tips:{l:"Disposable tubes and tips", p:[0.1,0.3,0.6], per:"prep", src:["est"]},
  sens:{l:"Single-use sensor, screen-printed electrode, strip or cuvette", p:[0.5,3,8], per:"run", src:["est"]},
- chip:{l:"Microfluidic chip or paper-based device", p:[0.05,1,5], per:"run", src:["est"]}
+ chip:{l:"Microfluidic chip or paper-based device", p:[0.05,1,5], per:"run", src:["est"]},
+ plate:{l:"HPTLC or TLC plate", p:[19.3,23.7,51.6], uses:[10,18,36], unit:"tracks per plate", per:"run", src:["sigHPTLCglp","sigHPTLC","sigHPTLClc","fisHPTLC"]}
 };
 const LAB = {
  none:{l:"None", p:[0,0,0], src:[]},
@@ -740,7 +749,7 @@ function renderPrices(){
   h+=T("Gases (C8), USD per instrument hour",["Supply","Reference cost",...yh,"Source"],Object.entries(GAS).filter(([k,o])=>o.src.length).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,1)}</td>${inp("G."+k)}<td>${srcLinks(o.src)}</td></tr>`));
   h+=T("Solvents (C1), USD per litre",["Grade","Reference price",...yh,"Source"],Object.entries(GRADE).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p)}</td>${inp("R."+k)}<td>${srcLinks(o.src)}</td></tr>`));
   h+=T("Highest-value reagent (C2), USD per run",["Choice","Reference cost",...yh,"Source"],Object.entries(HV).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("H."+k)}<td>${srcLinks(o.src)}</td></tr>`));
-  h+=T("Consumables (C3)",["Item","Reference price per item (USD)",...(ed?["Your price","Your uses"]:[]),"Charged per","Source"],Object.entries(CONS).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}${o.uses?`<br>÷ ${rng(o.uses)} injections`:""}</td>${inp("K."+k)}${ed?(o.uses?inp("U."+k,0):"<td></td>"):""}<td>${o.per==="run"?"run (× k)":"prepared sample (× kp)"}</td><td>${srcLinks(o.src)}</td></tr>`));
+  h+=T("Consumables (C3)",["Item","Reference price per item (USD)",...(ed?["Your price","Your uses"]:[]),"Charged per","Source"],Object.entries(CONS).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}${o.uses?`<br>÷ ${rng(o.uses)} ${o.unit||"injections"}`:""}</td>${inp("K."+k)}${ed?(o.uses?inp("U."+k,0):"<td></td>"):""}<td>${o.per==="run"?"run (× k)":"prepared sample (× kp)"}</td><td>${srcLinks(o.src)}</td></tr>`));
   h+=T("Lab-made material (C4), USD per prepared sample",["Choice","Reference cost",...yh,"Source"],Object.entries(LAB).filter(([k,o])=>o.src.length).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("M."+k)}<td>${srcLinks(o.src)}</td></tr>`));
   h+=T("Auxiliary equipment (C6, C7)",["Item","Reference price (USD)",...(ed?["Your price"]:[]),"Power (kW, estimated)","Minutes per prepared sample",...(ed?["Your minutes"]:[]),"Source"],Object.entries(AUX).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p)}</td>${inp("X."+k,0)}<td class="r">${o.kw}</td><td class="r">${rng(o.m,1)}</td>${inp("T."+k,1)}<td>${srcLinks(o.src)}</td></tr>`));
   h+=T("Waste disposal (C10), USD per litre",["Type","Reference price",...yh,"Source"],Object.entries(DISP).map(([k,o])=>`<tr><td>${o.l}</td><td class="r">${rng(o.p,2)}</td>${inp("D."+k)}<td>${srcLinks(o.src)}</td></tr>`));
